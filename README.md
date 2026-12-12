@@ -11,7 +11,9 @@ Jogue abrindo `index.html` — é um único arquivo estático, sem build.
 |---|---|---|
 | **Status** | `applyStatus` / `tickStatus` | `e.status[tipo] = {fim, poder, stacks, fonte}`. `refresh` renova e mantém o mais forte; `add` empilha até um teto. Produtores hoje: Gélida (slow), Piromante (burn). `stun`, `poison`, `bleed` e `armorBreak` já funcionam, à espera das torres que os produzem. |
 | **Terra / ar** | `canHit`, `UNIT_BASE[].targets` | Voadores traçam rota reta e ignoram o labirinto. A Milícia é corpo a corpo e não alcança o ar — a loja e a ficha da torre dizem isso, porque é regra de balanceamento e não pode ser invisível. |
-| **Inimigos atacantes** | `ENEMY_BASE[].attacker` | Só criaturas marcadas param a marcha para destruir torres. O resto corre para o bastião. Torres sobreviventes são reparadas entre ondas: a pressão vale dentro da onda, sem virar bola de neve. |
+| **Inimigos atacantes** | `ENEMY_BASE[].attacker` | Só criaturas marcadas param a marcha para destruir torres. O resto corre para o bastião. A torre derrubada vira ruína (`destroyUnit`): sai de combate, mas continua ocupando a casa e bloqueando a rota, e volta inteira, com nível e ramo, no fim da onda (`restoreRuins`). Sobreviventes são reparadas entre ondas. A pressão vale dentro da onda, sem virar bola de neve. |
+| **Rota e labirinto** | `buildField`, `pathCells`, `refreshRoutes` | Os inimigos de terra seguem o caminho mais curto do portal (coluna 3) ao bastião, contornando torres. Toda obra pronta ou removida recalcula a rota de quem já está andando. `buildProblem()` recusa obra que fecharia a passagem, prenderia um inimigo ou cairia em cima dele. A trilha aparece no chão, com a rota nova em verde quando a obra em vista a muda e em vermelho quando a fecharia. Armadilha não bloqueia. |
+| **Fila de obras** | `orderBuild`, `cancelOrder` | O pedido cobra o ouro na hora e reserva a casa; o Mestre de Obras atende em ordem de chegada. Cancelar devolve tudo. O canteiro aparece como a torre translúcida, mais firme conforme a obra avança. |
 | **Criaturas** | `ENEMY_BASE` | Cada uma carrega uma função estratégica (GDD §18), declarada como dado e não como código especial: `flying`, `attacker`, `splitInto`, `regen`, `immune`, `aura`. Tipo novo precisa de modelo em `ENEMY_BUILDERS` (`js/render3d/actors.js`), senão aparece como goblin. |
 | **Composição de ondas** | `WAVE_THEMES` | Receitas com pesos e onda mínima, em vez de um tipo em destaque mais goblins. É o que permite expressar "incursão aérea" ou "coluna blindada". |
 
@@ -116,9 +118,42 @@ O Xamã não bate em torre: a maldição é um efeito de presença recalculado p
 frame, então sai de cena e o efeito some junto — não precisa de status com
 duração. O anel no chão desenha o alcance verdadeiro da aura.
 
-Ao remover uma torre — vendida ou destruída — use sempre `removeUnit()`: quem
-a estivesse atacando precisa soltar o alvo, senão o inimigo fica parado batendo
-num fantasma que nunca morre.
+Ao vender uma torre use sempre `removeUnit()`; a derrubada em combate passa por
+`destroyUnit()`. As duas chamam `leaveCombat()`: quem a estivesse atacando
+precisa soltar o alvo, senão o inimigo fica parado batendo num fantasma que
+nunca morre. Só `removeUnit()` libera a casa e recalcula a rota; a ruína segue
+bloqueando.
+
+### Equilíbrio
+
+As constantes ficam juntas no bloco de dados de `index.html`, cada uma com
+comentário do porquê:
+
+| Constante | Valor | Efeito |
+|---|---|---|
+| `WAVE_HP`, `WAVE_HP2`, `BOSS_HP` | 0,2 · 0,08 · 0,55 | vida dos inimigos cresce em curva quadrática (onda 20 ≈ ×33); chefe com 55% disso |
+| `LEVEL_DMG`, `LEVEL_SPD`, `LEVEL_HP`, `LEVEL_RANGE` | 0,25 · 0,06 · 0,15 · 3 | ganho por nível até o 4; o ramo (nível 5) herda o dano acumulado (`BRANCH_CARRY`) |
+| `LEVEL_COST` | 0,7 do preço base nos níveis 2–4 | evoluir rende menos por ouro que torre nova, para o labirinto valer a pena |
+| `MAGIC_ARMOR`, `ARMOR_FLOOR` | 0,5 · 0,25 | dano mágico enxerga metade da armadura; nenhum acerto passa abaixo de 25% do bruto |
+| alcance corpo a corpo | 62–68 | maior que a distância da casa vizinha até o meio do corredor, senão a Milícia não acerta quem passa ao lado |
+| `spawns.max` dos chefes | 4 e 3 | teto de invocações por chefe |
+
+O simulador (`tests/simulador.mjs`) roda o jogo em Node, sem tela, com sorteio
+fixo, e joga estratégias prontas: `nada`, `razoavel` (serpentina com torres
+variadas e evolução), `so-arqueiras` e `sem-labirinto` (corredor). `node
+tests/simulador.mjs` resume todas em várias sementes; `node tests/simulador.mjs
+razoavel 1 2` mostra onda a onda. `BASTION_HTML` aponta para uma cópia
+modificada do jogo, para testar um ajuste antes de aplicá-lo.
+
+`node tests/equilibrio.test.mjs` transforma isso em meta: não construir nada
+perde até a onda 3, a estratégia razoável vence as 20 ondas em todas as
+sementes e perde no máximo 5 vidas na onda 5, e o labirinto rende bem mais
+vidas que o corredor e que só arqueiras. O mesmo teste cobre as regras de fila,
+rota, ruína, derrota e invocação.
+
+Achado do simulador: num tabuleiro de 7 colunas, com o alcance atual das
+torres, o corredor chega perto do labirinto. Hoje o labirinto compensa com
+folga, mas essa margem depende do alcance e do tamanho do tabuleiro.
 
 ## Como o jogo é desenhado
 
@@ -149,6 +184,7 @@ index.html  ──readState()──▶  js/render3d/index.js  ──▶  cena th
 | `actors.js` | ocupantes, inimigos, Mestre de Obras e animações |
 | `fx.js` | projéteis, impactos e partículas (pools pré-alocados) |
 | `overlay.js` | barras de vida, dano e galões, em canvas 2D por cima da cena |
+| `marcas.js` | trilha dos inimigos no chão, casa marcada e entulho das ruínas |
 | `index.js` | câmera, sincronização com o estado do jogo e entrada |
 
 As torres usam **72 modelos GLB detalhados**, versionados em
@@ -190,9 +226,14 @@ anda pelo mapa são teclas e arrasto.
 | `Home` | reenquadrar o tabuleiro inteiro |
 | `+` / `−` | zoom pelo teclado |
 
-As **setas** andam livremente com o Mestre de Obras pelo tabuleiro. Elas
-assumem o controle quando ele está parado ou só voltando para uma casa vazia; se
-havia uma construção a caminho, ela é cancelada (o ouro só é cobrado na obra).
+Para construir, clique numa casa vazia e escolha a torre na loja ou pelas
+teclas 1 a 8. Com uma torre escolhida antes (tecla ou carta sem casa marcada),
+cada clique faz um pedido, até `Esc` ou o botão direito. Clicar num canteiro
+abre a ficha dele, com o botão de cancelar, que devolve o ouro.
+
+As **setas** andam livremente com o Mestre de Obras pelo tabuleiro. Enquanto
+estão apertadas a fila de obras espera; soltou, ele volta a ela. Obra já
+começada não é largada no meio.
 
 O WC3 clássico vai de 1250 a 1650 de distância — só 0,76× para dentro, e o
 padrão já é o mais afastado. Aqui a visão inicial também é a mais afastada, mas
@@ -288,7 +329,8 @@ exportador.
 
 ### Verificar os modelos detalhados
 
-Execute `node tests/tower-levels.test.js` e `node tests/tower-models.test.mjs`.
+Execute `node tests/tower-levels.test.js` e `node tests/tower-models.test.mjs`
+(o equilíbrio tem teste próprio, descrito em "Equilíbrio").
 O segundo teste carrega os 72 GLB e cobre mapeamento, pivôs, prévia de
 construção, falha de download, descarte durante carregamento e cache.
 Use um servidor HTTP local e abra `tests/tower-gallery.html` para inspecionar

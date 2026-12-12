@@ -7,14 +7,14 @@
 // A arte é desenhada numa tela nativa de 32 px por casa e ampliada por um
 // fator inteiro, sem suavização: todo pixel da arte vira um quadrado igual.
 
-import { carregarAtlas, desenharQuadro, folhaTingida } from './atlas.js?v=pixel-1';
-import { montarCenario } from './cenario.js?v=pixel-1';
+import { carregarAtlas, desenharQuadro, folhaTingida } from './atlas.js?v=pixel-2';
+import { montarCenario } from './cenario.js?v=pixel-2';
 
 const L = 32;                       // pixels nativos por casa
 const VOO = 1.15;                   // altura de voo, em casas (a mesma do 3D)
 const MARGEM_H = 16, MARGEM_V = 24; // folga mínima em volta do tabuleiro
 const CONTORNO = '#17121d';
-const DICA = 'setas: andar com o Mestre de Obras · visual pixel em teste: tire ?visual=pixel do endereço para voltar ao 3D';
+const DICA = 'clique numa casa ou 1–8: construir · setas: andar com o Mestre de Obras · visual pixel em teste: tire ?visual=pixel do endereço para voltar ao 3D';
 
 function hash01(n) {
   let h = Math.imul((n | 0) ^ 0x9e3779b9, 2654435761);
@@ -280,11 +280,77 @@ function createRenderer2D(atlas) {
     circuloPixel(g, cx, cy, r, true);
   }
 
-  function desenharIndicadores(s) {
+  /**
+   * Trilha dos inimigos: divisas de 3 pixels que correm do portal ao bastião.
+   * A rota anda só na horizontal e na vertical, então a divisa tem 4 lados.
+   */
+  function desenharTrilha(pontos, cor, alfa, t) {
+    if (!pontos || pontos.length < 2) return;
+    const PASSO = 11;
+    g.globalAlpha = alfa;
+    let fase = (t * 18) % PASSO;
+    for (let i = 0; i + 1 < pontos.length; i++) {
+      const ax = px(pontos[i].x), ay = py(pontos[i].y);
+      const bx = px(pontos[i + 1].x), by = py(pontos[i + 1].y);
+      const len = Math.hypot(bx - ax, by - ay);
+      if (len < 1e-6) continue;
+      const dx = Math.round((bx - ax) / len), dy = Math.round((by - ay) / len);
+      let d = fase;
+      for (; d < len; d += PASSO) {
+        const x = Math.round(ax + dx * d), y = Math.round(ay + dy * d);
+        for (let j = 0; j < 3; j++) {
+          // ponta à frente, braços para trás e para os lados
+          g.fillStyle = CONTORNO;
+          g.fillRect(x - dx * j - dy * j, y - dy * j + dx * j + 1, 1, 1);
+          g.fillRect(x - dx * j + dy * j, y - dy * j - dx * j + 1, 1, 1);
+          g.fillStyle = cor;
+          g.fillRect(x - dx * j - dy * j, y - dy * j + dx * j, 1, 1);
+          g.fillRect(x - dx * j + dy * j, y - dy * j - dx * j, 1, 1);
+        }
+      }
+      fase = d - len;
+    }
+    g.globalAlpha = 1;
+  }
+
+  /** Entulho de torre caída: pedras na cor dela, escurecidas. */
+  function desenharRuina(u) {
+    const c = centroCasa(u);
+    const pedras = [[-8, 2, 6, 4], [1, 4, 7, 3], [-3, -3, 6, 4], [5, -2, 4, 3], [-10, -4, 4, 3]];
+    for (const [x, y, l, a] of pedras) {
+      g.fillStyle = CONTORNO;
+      g.fillRect(c.x + x - 1, c.y + y - 1, l + 2, a + 2);
+    }
+    for (const [x, y, l, a] of pedras) {
+      g.fillStyle = '#5d5560';
+      g.fillRect(c.x + x, c.y + y, l, a);
+      g.fillStyle = '#8b8389';
+      g.fillRect(c.x + x, c.y + y, l, 1);
+      g.fillStyle = u.color || '#8a8a8a';
+      g.globalAlpha = 0.3;
+      g.fillRect(c.x + x, c.y + y + 1, l, 1);
+      g.globalAlpha = 1;
+    }
+  }
+
+  function desenharIndicadores(s, t) {
+    const bc = s.buildCell;
+    if (bc) {
+      // Casa marcada para construir: cantoneiras que piscam.
+      const x = ox + bc.col * L, y = oy + bc.row * L, a = 5;
+      g.globalAlpha = 0.65 + Math.sin(t * 6) * 0.3;
+      g.fillStyle = '#f2c15a';
+      for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + L - 1, y, -1, 1], [x, y + L - 1, 1, -1], [x + L - 1, y + L - 1, -1, -1]]) {
+        g.fillRect(sx > 0 ? cx : cx - a + 1, cy, a, 1);
+        g.fillRect(cx, sy > 0 ? cy : cy - a + 1, 1, a);
+      }
+      g.globalAlpha = 1;
+    }
     const hc = s.hoverCell;
     if (s.placing && hc) {
       const ocupada = s.grid[hc.row] && s.grid[hc.row][hc.col];
-      const livre = hc.row > 0 && hc.row < game.ROWS - 1 && !ocupada;
+      // O jogo diz se a obra é possível (rota, inimigos); sem resposta, a casa livre basta.
+      const livre = s.hoverValid != null ? s.hoverValid : hc.row > 0 && hc.row < game.ROWS - 1 && !ocupada;
       const x = ox + hc.col * L, y = oy + hc.row * L;
       g.fillStyle = livre ? 'rgba(150, 230, 120, 0.22)' : 'rgba(230, 90, 70, 0.3)';
       g.fillRect(x, y, L, L);
@@ -437,13 +503,13 @@ function createRenderer2D(atlas) {
     }
   }
 
-  function barraVida(cx, topo, larg, frac) {
+  function barraVida(cx, topo, larg, frac, cor) {
     const x = Math.round(cx - larg / 2), y = Math.round(topo);
     g.fillStyle = CONTORNO;
     g.fillRect(x - 1, y - 1, larg + 2, 4);
     g.fillStyle = '#3a2a2e';
     g.fillRect(x, y, larg, 2);
-    g.fillStyle = frac > 0.6 ? '#7fd35a' : frac > 0.3 ? '#f2c15a' : '#e5533d';
+    g.fillStyle = cor || (frac > 0.6 ? '#7fd35a' : frac > 0.3 ? '#f2c15a' : '#e5533d');
     g.fillRect(x, y, Math.max(1, Math.round(larg * frac)), 2);
   }
 
@@ -585,7 +651,14 @@ function createRenderer2D(atlas) {
 
     g.globalAlpha = 1;
     g.drawImage(cenario.fundo, 0, 0);
-    desenharIndicadores(s);
+    // Trilha: a atual (vermelha se a obra em vista a fecharia, apagada se há
+    // trilha nova para mostrar ou se a onda está correndo) e a nova, em verde.
+    const emOnda = s.phase === 'wave';
+    desenharTrilha(s.route, s.routeBlocked ? '#e0604f' : '#f2c15a',
+      s.routeBlocked ? 0.95 : s.routePreview ? 0.3 : emOnda ? 0.35 : 0.8, t);
+    if (s.routePreview) desenharTrilha(s.routePreview, '#9fe07a', 0.95, t);
+    for (const u of s.ruins || []) desenharRuina(u);
+    desenharIndicadores(s, t);
 
     // Chão: armadilhas (passa-se por cima delas) e as sombras de quem anda.
     const fila = [];
@@ -615,12 +688,24 @@ function createRenderer2D(atlas) {
       else fila.push({ y: oy + (hc.row + 0.5) * L, ordem: 0, u: fantasma, alfa: 0.55 });
     }
 
+    // Canteiros: a torre translúcida, mais firme conforme a obra avança.
+    for (const o of s.orders || []) {
+      const fantasma = { type: o.type, row: o.row, col: o.col, tier: 1, color: o.color };
+      const alfa = 0.3 + 0.45 * (o.progress || 0);
+      if (caminhavel(fantasma)) desenharTorre(fantasma, alfa);
+      else fila.push({ y: oy + (o.row + 0.5) * L, ordem: 0, u: fantasma, alfa, obra: o });
+    }
+
     // Atores de trás para a frente.
     fila.sort((a, b) => a.y - b.y || a.ordem - b.ordem);
     const barras = [];
     for (const item of fila) {
       if (item.u) {
         desenharTorre(item.u, item.alfa || 1);
+        if (item.obra && item.obra.progress > 0) {
+          const c = centroCasa(item.u);
+          barras.push([c.x, c.y + 8, 16, item.obra.progress, '#f2c15a']);
+        }
         const u = item.u;
         if (!item.alfa && u.maxHp && u.hp < u.maxHp) {
           const sp = spriteTorre(u.type), c = centroCasa(u);
@@ -653,7 +738,7 @@ function createRenderer2D(atlas) {
     }
 
     desenharEfeitos(s);
-    for (const b of barras) barraVida(b[0], b[1], b[2], b[3]);
+    for (const b of barras) barraVida(b[0], b[1], b[2], b[3], b[4]);
 
     if (preEscala) {
       pctx.drawImage(nativo, 0, 0, W * preEscala, H * preEscala);

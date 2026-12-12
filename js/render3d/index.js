@@ -15,6 +15,7 @@ import {
 import { disposeTower, towerModelCache } from './towerModels.js?v=siege-art-6';
 import { createEffects } from './fx.js?v=siege-art-6';
 import { createOverlay } from './overlay.js';
+import { createGroundMarks } from './marcas.js?v=marcas-1';
 import { createPostFX } from './postfx.js?v=siege-art-6';
 import {
   preloadCharacters, castKeys, createCharacter, characterReady, ENEMY_CAST, MINION_CAST, builderCast
@@ -73,6 +74,8 @@ function createRenderer3D() {
   const minionMeshes = new Map();  // minion.id -> group
   const dying = [];                // inimigos tocando a animação de morte
   const ghostCache = new Map();    // tipo     -> grupo translúcido de pré-visualização
+  const orderGhosts = new Map();   // id da obra -> torre translúcida no canteiro
+  let marks = null;                // trilha, casa marcada e ruínas (marcas.js)
   let worker = null;
   let workerSig = null;
   let workerPendingKey = null;     // personagem do construtor ainda baixando
@@ -826,6 +829,38 @@ function createRenderer3D() {
     ghost = g;
   }
 
+  /**
+   * Canteiros: cada obra na fila aparece como a torre translúcida, que vai
+   * ganhando corpo enquanto o Mestre de Obras ergue.
+   */
+  function syncOrders(state, t) {
+    const vivos = new Set();
+    for (const o of state.orders || []) {
+      vivos.add(o.id);
+      let g = orderGhosts.get(o.id);
+      if (!g) {
+        const mat = new THREE.MeshBasicMaterial({
+          color: hexInt(o.color), transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false
+        });
+        g = buildTower(o.type, 1, null, hexInt(o.color), { ghostMaterial: mat });
+        g.userData.ghostMat = mat;
+        g.position.set(map.colX(o.col), 0, map.rowZ(o.row));
+        scene.add(g);
+        orderGhosts.set(o.id, g);
+      }
+      const p = o.progress || 0;
+      g.userData.ghostMat.opacity = p > 0 ? 0.3 + 0.45 * p : 0.22 + Math.sin(t * 3) * 0.06;
+      g.scale.y = 0.35 + 0.65 * Math.max(p, 0.15);
+    }
+    orderGhosts.forEach(function (g, id) {
+      if (vivos.has(id)) return;
+      scene.remove(g);
+      if (g.userData.ghostMat) g.userData.ghostMat.dispose();
+      disposeTower(g);
+      orderGhosts.delete(id);
+    });
+  }
+
   // -------------------------------------------------------------------------
   // Camada 2D: vida, dano e veterania
   // -------------------------------------------------------------------------
@@ -927,6 +962,9 @@ function createRenderer3D() {
     syncMinions(state.minions, t, dt);
     syncWorker(state.builder, t, dt);
     syncGhost(state);
+    syncOrders(state, t);
+    if (!marks) marks = createGroundMarks(scene, map);
+    marks.update(state, t);
 
     // Indicadores no chão
     const cell = state.hoverCell;
@@ -936,7 +974,8 @@ function createRenderer3D() {
       hoverInfo = {
         x: map.colX(cell.col),
         z: map.rowZ(cell.row),
-        valid: buildable && !state.grid[cell.row][cell.col],
+        // Com torre na mão, o jogo diz se a obra é possível (rota, inimigos).
+        valid: state.hoverValid != null ? state.hoverValid : buildable && !state.grid[cell.row][cell.col],
         dim: !state.placing
       };
       if (state.placing && buildable) {
@@ -1021,6 +1060,9 @@ function createRenderer3D() {
     }
     towerMeshes.forEach(entry => disposeTower(entry.group));
     ghostCache.forEach(disposeTower);
+    orderGhosts.forEach(disposeTower);
+    orderGhosts.clear();
+    if (marks) { marks.dispose(); marks = null; }
     towerModelCache.clearUnused();
     towerMeshes.clear();
     enemyMeshes.clear();

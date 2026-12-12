@@ -70,6 +70,14 @@ button{font:inherit;touch-action:manipulation}
 .build-menu-title,.unit-popup-head{margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid #a58a50;box-shadow:0 1px #0008}
 .build-menu-title,.unit-popup-head h3{font:700 .86rem var(--font-title);color:var(--accent);text-shadow:0 2px #000}
 .build-menu-title span{display:block;margin-top:4px;font:400 .72rem var(--font-body);color:var(--ink-dim)}
+/* A loja fica sempre à vista em tela larga. Na estreita ela abre quando há
+   casa marcada ou torre na mão, e fecha sozinha depois do pedido. */
+.build-menu{display:none}
+.stage.build-open .build-menu{display:block}
+@media(min-width:981px){.build-menu{display:block}}
+.build-note{margin:-4px 0 10px;font-size:.72rem;line-height:1.4;color:var(--hp-warn)}
+.uc-key{position:absolute;top:6px;right:6px;min-width:18px;height:18px;padding:0 4px;font:600 .66rem/16px var(--font-number);text-align:center;color:var(--ink-dim);background:#0f1517;border:1px solid #6d5b3a;border-radius:3px}
+@media(hover:none){.uc-key{display:none}}
 .unit-popup-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:5px}
 .unit-popup-head h3{margin:0}
 .popup-close{width:40px;height:40px;padding:0;border:1px solid #8b7046;border-radius:2px;background:#151c20;color:var(--ink);font-size:1.5rem;cursor:pointer}
@@ -142,11 +150,17 @@ button{font:inherit;touch-action:manipulation}
   .phase-strip{padding:5px 16px;gap:8px;flex-wrap:wrap}
   #phaseText{font-size:.72rem}.btn-send{font-size:.68rem;padding:7px 10px}
   .relic-strip{max-width:70px;flex-wrap:wrap}.relic-pip{width:9px;height:9px}
-  .build-menu{left:16px;bottom:16px;width:calc(100% - 32px);max-height:34%;padding:12px}
-  .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .unit-card{min-height:100px}.uc-icon{width:36px;height:36px}
+  /* Loja compacta no celular: quatro por linha, só ícone, nome e preço. */
+  .build-menu{left:12px;right:12px;bottom:12px;width:auto;max-height:46%;padding:10px}
+  .shop-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .unit-card{min-height:0;padding:6px 4px;text-align:center}
+  .uc-top{flex-direction:column;gap:3px;margin-bottom:2px}
+  .uc-icon{width:34px;height:34px}
+  .uc-name{font-size:.64rem;line-height:1.15}
+  .uc-cost{margin:0;font-size:.72rem}
+  .uc-stats{display:none}
   .unit-popup{right:16px;bottom:16px;width:min(292px,calc(100% - 32px));max-height:52%;padding:12px}
-  .stage:has(.build-menu:not([hidden])) .unit-popup{bottom:calc(34% + 28px);max-height:calc(66% - 44px)}
+  .stage.build-open .unit-popup{bottom:calc(46% + 20px);max-height:calc(54% - 36px)}
   .build-menu-title{font-size:.8rem;margin-bottom:8px;padding-bottom:7px}
   .build-menu-title span{display:inline;font-size:.68rem}
   .unit-portrait{width:88px;height:88px;margin-bottom:8px}
@@ -179,47 +193,56 @@ button{font:inherit;touch-action:manipulation}
     <div class="viewport" id="viewport">
       <div class="boot-msg" id="bootMsg">Carregando o mundo 3D…</div>
     </div>
-    <div class="cam-hint" id="camHint" hidden>setas: andar com o Mestre de Obras · roda ou pinça: zoom · WASD, arrastar com o botão direito ou dois dedos: mover a câmera · Home: reenquadrar</div>
+    <div class="cam-hint" id="camHint" hidden>clique numa casa ou 1–8: construir · setas: andar com o Mestre de Obras · roda ou pinça: zoom · WASD, arrastar com o botão direito ou dois dedos: mover a câmera · Home: reenquadrar</div>
 
-    <div class="build-menu" id="buildMenu" hidden>
-      <div class="build-menu-title">Mestre de Obras <span>— o que erguer?</span></div>
+    <div class="build-menu" id="buildMenu">
+      <div class="build-menu-title"><b id="buildTitle">Construir</b> <span id="buildHint">— clique numa casa ou tecle 1 a 8</span></div>
+      <div class="build-note" id="buildNote" hidden></div>
       <div class="shop-grid" id="shopGrid">
         <button class="unit-card" data-unit="militia">
+          <kbd class="uc-key">1</kbd>
           <div class="uc-top"><img class="uc-icon" src="sprites/towers/militia.png" alt=""><span class="uc-name">Milícia</span></div>
           <div class="uc-cost">10g</div>
           <div class="uc-stats">HP 42 · DANO 5 · corpo a corpo<br><b>só terra</b></div>
         </button>
         <button class="unit-card" data-unit="archer">
+          <kbd class="uc-key">2</kbd>
           <div class="uc-top"><img class="uc-icon" src="sprites/towers/archer.png" alt=""><span class="uc-name">Arqueira</span></div>
           <div class="uc-cost">14g</div>
           <div class="uc-stats">HP 18 · DANO 6 · alcance longo<br><b>terra e ar</b></div>
         </button>
         <button class="unit-card" data-unit="mage">
+          <kbd class="uc-key">3</kbd>
           <div class="uc-top"><img class="uc-icon" src="sprites/towers/mage.png" alt=""><span class="uc-name">Mago</span></div>
           <div class="uc-cost">20g</div>
           <div class="uc-stats">HP 16 · DANO 7 · em área<br><b>terra e ar</b></div>
         </button>
         <button class="unit-card" data-unit="frost">
+          <kbd class="uc-key">4</kbd>
           <div class="uc-top"><img class="uc-icon" src="sprites/towers/frost.png" alt=""><span class="uc-name">Gélida</span></div>
           <div class="uc-cost">16g</div>
           <div class="uc-stats">HP 20 · DANO 3 · congela<br><b>terra e ar</b></div>
         </button>
         <button class="unit-card" data-unit="lightning">
+          <kbd class="uc-key">5</kbd>
           <div class="uc-top"><img class="uc-icon" src="sprites/towers/lightning.png" alt=""><span class="uc-name">Bobina</span></div>
           <div class="uc-cost">24g</div>
           <div class="uc-stats">HP 20 · DANO 7 · em cadeia<br><b>terra e ar</b></div>
         </button>
         <button class="unit-card" data-unit="trap">
+          <kbd class="uc-key">6</kbd>
           <div class="uc-top"><img class="uc-icon" src="sprites/towers/trap.png" alt=""><span class="uc-name">Armadilha</span></div>
           <div class="uc-cost">14g</div>
           <div class="uc-stats">HP 30 · DANO 11 · não bloqueia<br><b>só terra</b></div>
         </button>
         <button class="unit-card" data-unit="necro">
+          <kbd class="uc-key">7</kbd>
           <div class="uc-top"><img class="uc-icon" src="sprites/towers/necro.png" alt=""><span class="uc-name">Necromante</span></div>
           <div class="uc-cost">28g</div>
           <div class="uc-stats">HP 22 · DANO 6 · invoca<br><b>terra e ar</b></div>
         </button>
         <button class="unit-card" data-unit="nature">
+          <kbd class="uc-key">8</kbd>
           <div class="uc-top"><img class="uc-icon" src="sprites/towers/nature.png" alt=""><span class="uc-name">Druida</span></div>
           <div class="uc-cost">18g</div>
           <div class="uc-stats">HP 26 · DANO 3 · cura torres<br><b>só terra</b></div>
@@ -263,8 +286,10 @@ var COLS=7, ROWS=14, CELL=54;
 var LOGICAL_W=COLS*CELL, LOGICAL_H=ROWS*CELL;
 
 // targets: quem a torre consegue acertar. Corpo a corpo não alcança o ar.
+// Alcance corpo a corpo: a trilha passa pelo centro das casas, a 54 da torre
+// vizinha; com menos de ~60 a Milícia nunca alcançava ninguém.
 var UNIT_BASE={
-  militia:{name:'Milícia',cost:10,hp:42,dmg:5,range:46,atkSpd:1.3,color:'#b18a55',dmgType:'fisico',targets:'ground'},
+  militia:{name:'Milícia',cost:10,hp:42,dmg:5,range:62,atkSpd:1.3,color:'#b18a55',dmgType:'fisico',targets:'ground'},
   archer:{name:'Arqueira',cost:14,hp:18,dmg:6,range:150,atkSpd:1.15,color:'#80a66a',dmgType:'fisico',targets:'both'},
   mage:{name:'Mago',cost:20,hp:16,dmg:7,range:112,atkSpd:0.78,color:'#7775bd',splash:34,dmgType:'magico',targets:'both'},
   frost:{name:'Gélida',cost:16,hp:20,dmg:3,range:96,atkSpd:1.0,color:'#85bed1',slowFactor:0.5,slowDur:1.4,dmgType:'magico',targets:'both'},
@@ -280,17 +305,17 @@ var UNIT_BASE={
          summon:{max:1,interval:6,hp:18,dmg:4,atkSpd:0.8,range:42,leash:96}},
   // O Mestre de Obras começa como Peão: sem vocação, ataque fraco, só para não
   // ficar totalmente indefeso antes do jogador escolher um caminho.
-  builder:{name:'Peão',cost:0,hp:34,dmg:4,range:44,atkSpd:1.0,color:'#d9992f',dmgType:'fisico',targets:'ground'}
+  builder:{name:'Peão',cost:0,hp:34,dmg:4,range:62,atkSpd:1.0,color:'#d9992f',dmgType:'fisico',targets:'ground'}
 };
 
 var BRANCHES={
   militia:{
     guardiao:{ label:'Guardião',
-      tier2:{name:'Guardião',hp:90,dmg:7,range:50,atkSpd:1.3,splash:20,cost:22,color:'#e9aa48'},
-      tier3:{name:'Muralha Viva',hp:170,dmg:10,range:54,atkSpd:1.35,splash:34,cost:46,color:'#e9aa48'} },
+      tier2:{name:'Guardião',hp:90,dmg:7,range:64,atkSpd:1.3,splash:20,cost:22,color:'#e9aa48'},
+      tier3:{name:'Muralha Viva',hp:170,dmg:10,range:68,atkSpd:1.35,splash:34,cost:46,color:'#e9aa48'} },
     guerreiro:{ label:'Guerreiro',
-      tier2:{name:'Guerreiro',hp:55,dmg:11,range:48,atkSpd:1.55,cost:22,color:'#f05b38'},
-      tier3:{name:'Fúria',hp:70,dmg:19,range:50,atkSpd:1.85,cost:46,color:'#f05b38'} }
+      tier2:{name:'Guerreiro',hp:55,dmg:11,range:62,atkSpd:1.55,cost:22,color:'#f05b38'},
+      tier3:{name:'Fúria',hp:70,dmg:19,range:66,atkSpd:1.85,cost:46,color:'#f05b38'} }
   },
   archer:{
     patrulheira:{ label:'Patrulheira',
@@ -383,8 +408,8 @@ BRANCHES.necro={
 // é o da torre nature — evita duas coisas diferentes com o mesmo nome na tela.
 BRANCHES.builder={
   cavaleiro:{ label:'Cavaleiro',
-    tier2:{name:'Cavaleiro',hp:78,dmg:9,range:44,atkSpd:1.45,cost:40,color:'#b23b3b',dmgType:'fisico',targets:'ground'},
-    tier3:{name:'Cavaleiro de Elite',hp:150,dmg:15,range:48,atkSpd:1.55,cost:88,color:'#7c1f1f',dmgType:'fisico',targets:'ground'} },
+    tier2:{name:'Cavaleiro',hp:78,dmg:9,range:62,atkSpd:1.45,cost:40,color:'#b23b3b',dmgType:'fisico',targets:'ground'},
+    tier3:{name:'Cavaleiro de Elite',hp:150,dmg:15,range:66,atkSpd:1.55,cost:88,color:'#7c1f1f',dmgType:'fisico',targets:'ground'} },
   paladino:{ label:'Paladino',
     tier2:{name:'Paladino',hp:44,dmg:8,range:150,atkSpd:1.2,armorPierce:0.2,cost:42,color:'#d9b23b',dmgType:'fisico',targets:'both'},
     tier3:{name:'Paladino Real',hp:64,dmg:14,range:175,atkSpd:1.4,armorPierce:0.4,cost:92,color:'#a6841f',dmgType:'fisico',targets:'both'} },
@@ -483,6 +508,19 @@ var TOWER_LEVELS={
   }
 };
 
+// Progressão (getBaseStats/evolutionCost). Os níveis 2–4 somam +25% de dano
+// cada, e o ramo escolhido no nível 5 parte desse dano já comprado
+// (BRANCH_CARRY): antes cada nível dava +8% e o ramo recomeçava da tabela,
+// às vezes abaixo do nível 4. Os níveis comuns custam uma fração do preço da
+// torre (LEVEL_COST): evoluir rende por ouro uns 50–60% do que rende erguer
+// outra igual. Mais que isso, poucas torres muito evoluídas num corredor reto
+// rendiam o mesmo que o labirinto (tests/simulador.mjs). Os níveis 5 e 10
+// custam o tier2/tier3 de cada ramo; os marcos 15 e 20, um múltiplo do preço,
+// porque trazem habilidade nova.
+var LEVEL_DMG=0.25, LEVEL_SPD=0.06, LEVEL_HP=0.15, LEVEL_RANGE=3;
+var BRANCH_CARRY=1+3*LEVEL_DMG;
+var LEVEL_COST={2:0.7, 3:0.7, 4:0.7, 15:5, 20:7};
+
 // Cada criatura carrega uma função estratégica, conforme a seção 18 do GDD:
 //   flying    ignora o labirinto; só cai para torres com alcance aéreo
 //   attacker  para a marcha para destruir torres
@@ -490,6 +528,9 @@ var TOWER_LEVELS={
 //   regen     recupera vida quando passa um tempo sem levar dano
 //   immune    ignora os status listados
 //   aura      enfraquece as torres por perto, em vez de atacá-las
+// Atacantes (attacker) param para bater na torre ao lado da trilha. O dano foi
+// cortado à metade: num labirinto toda torre encosta na trilha, e nas ondas
+// de orcs as torres caíam em cascata até não sobrar nenhuma.
 var ENEMY_BASE={
   grunt:{hp:16,speed:44,armor:0,bounty:3,leak:1,color:'#6a8a3a',r:11},
   raider:{hp:11,speed:76,armor:0,bounty:4,leak:1,color:'#7a9a4a',r:9},
@@ -497,13 +538,13 @@ var ENEMY_BASE={
   brute:{hp:52,speed:32,armor:3,bounty:8,leak:2,color:'#52b04a',r:14,
          splitInto:{type:'swarmling',count:2}},
   orc:{hp:44,speed:34,armor:1,bounty:7,leak:2,color:'#4e7a3c',r:14,
-       attacker:{dmg:6,range:54,atkSpd:0.6}},
+       attacker:{dmg:3,range:54,atkSpd:0.6}},
   reaver:{hp:72,speed:26,armor:6,bounty:11,leak:3,color:'#8a8a96',r:15,
-          attacker:{dmg:5,range:54,atkSpd:0.5}},
+          attacker:{dmg:3,range:54,atkSpd:0.5}},
   troll:{hp:62,speed:30,armor:2,bounty:12,leak:3,color:'#6f8f7a',r:15,
          regen:{rate:5,delay:2.5}},
   golem:{hp:58,speed:24,armor:9,bounty:14,leak:3,color:'#8e8272',r:16,
-         immune:['slow'], attacker:{dmg:9,range:56,atkSpd:0.35}},
+         immune:['slow'], attacker:{dmg:5,range:56,atkSpd:0.35}},
   shaman:{hp:26,speed:40,armor:0,bounty:10,leak:2,color:'#9a6ec4',r:12,
           aura:{range:112,atkSlow:0.4}},
   assassin:{hp:30,speed:82,armor:1,bounty:9,leak:2,color:'#5a4a6a',r:11,
@@ -513,13 +554,13 @@ var ENEMY_BASE={
   // Bosses. Cada um ensina uma mecânica, como pede a seção 20 do GDD — não é
   // só um inimigo comum com a vida inflada.
   warlord:{hp:150,speed:30,armor:4,bounty:42,leak:5,color:'#7a4a2a',r:19,boss:true,
-           attacker:{dmg:10,range:58,atkSpd:0.5},
-           spawns:{type:'orc',count:2,interval:7},
+           attacker:{dmg:5,range:58,atkSpd:0.5},
+           spawns:{type:'orc',count:2,interval:7,max:4},
            rally:{range:150,speed:1.45}},
   boss:{hp:130,speed:28,armor:5,bounty:45,leak:5,color:'#3a7ac4',r:20,boss:true,flying:true,
         immune:['burn'], reroute:5},
   deathking:{hp:170,speed:24,armor:7,bounty:55,leak:6,color:'#6a5a8a',r:20,boss:true,
-             spawns:{type:'reaver',count:1,interval:8},
+             spawns:{type:'reaver',count:1,interval:8,max:3},
              aura:{range:150,atkSlow:0.35},
              raise:{range:130,fraction:0.5,cooldown:4}}
 };
@@ -551,16 +592,18 @@ function vetLevelForKills(k){
 
 var BUILDER_SPEED=200;
 var builder={
-  x:0,y:0,row:0,col:0,state:'idle',targetRow:0,targetCol:0,buildType:null,buildTimer:0,
+  x:0,y:0,row:0,col:0,state:'idle',targetRow:0,targetCol:0,buildType:null,buildTimer:0,order:null,
   // Campos de combate/evolução do construtor — formato próprio (não usa o
   // sistema de 20 níveis das torres), lidos por attackTick/hitEnemy/canHit.
   id:'builder',type:'builder',tier:1,branch:null,cost:0,cd:0,
   kills:0,vetLevel:0,bobPhase:0
 };
 
-var grid, units, enemies, minions, fallen, floatingTexts, attackFX;
+var grid, units, enemies, minions, fallen, floatingTexts, attackFX, orders, ruins;
 var gold, lives, wave, best, phase, buildTimer, phaseStartTime, waveStartTime, spawnQueue, spawnedIdx, incomeTimer;
-var selectedUnit=null, placing=null, hoverCell=null, lastMouseX=null, lastMouseY=null;
+// placing: torre escolhida para erguer em série (tecla ou carta sem casa marcada).
+// buildCell: casa vazia clicada, à espera da escolha da torre na loja.
+var selectedUnit=null, placing=null, hoverCell=null, buildCell=null, lastMouseX=null, lastMouseY=null;
 var recentThemes=[];
 var relics={}, relicOffer=null;
 var idCounter=0;
@@ -576,6 +619,8 @@ var goldVal=document.getElementById('goldVal'), livesVal=document.getElementById
     finalWaveEl=document.getElementById('finalWave'), modalBestEl=document.getElementById('modalBest'),
     restartBtn=document.getElementById('restartBtn'),
     buildMenu=document.getElementById('buildMenu'), popupClose=document.getElementById('popupClose'),
+    buildTitleEl=document.getElementById('buildTitle'), buildHintEl=document.getElementById('buildHint'),
+    buildNoteEl=document.getElementById('buildNote'),
     relicModal=document.getElementById('relicModal'), relicCards=document.getElementById('relicCards'),
     relicStrip=document.getElementById('relicStrip'),
     stageEl=document.getElementById('stage'), viewport=document.getElementById('viewport'),
@@ -615,63 +660,157 @@ function log(msg, iconSrc){
 function resetGame(){
   grid=[];
   for(var r=0;r<ROWS;r++){ var row=[]; for(var c=0;c<COLS;c++){ row.push(null); } grid.push(row); }
-  units=[]; enemies=[]; minions=[]; fallen=[]; floatingTexts=[]; attackFX=[];
+  units=[]; enemies=[]; minions=[]; fallen=[]; floatingTexts=[]; attackFX=[]; orders=[]; ruins=[];
   gold=40; lives=20; wave=1; phase='build';
   buildTimer=BUILD_BASE+2; phaseStartTime=performance.now(); incomeTimer=0;
-  selectedUnit=null; placing=null; hoverCell=null;
+  selectedUnit=null; placing=null; hoverCell=null; buildCell=null;
   recentThemes=[];
   relics={}; relicOffer=null; goldCarry=0; relicModal.hidden=true;
   refreshRelicStrip();
   best=loadBest();
   toastStack.innerHTML='';
-  buildMenu.hidden=true;
   var br=Math.floor(ROWS/2), bc=Math.floor(COLS/2);
   builder.row=br; builder.col=bc;
   builder.x=bc*CELL+CELL/2; builder.y=br*CELL+CELL/2;
-  builder.state='idle'; builder.buildType=null; builder.buildTimer=0;
+  builder.state='idle'; builder.buildType=null; builder.buildTimer=0; builder.order=null;
   builder.manualMove=false; builder.faceX=0; builder.faceY=0;
   builder.tier=1; builder.branch=null; builder.cost=0; builder.cd=0;
   builder.kills=0; builder.vetLevel=0; builder.bobPhase=Math.random()*Math.PI*2;
   recomputeBuilderStats();
-  log('Bastião reconstruído. Ande com as setas; clique no Mestre de Obras, escolha uma torre e diga onde construir.');
+  refreshRoutes();
+  log('Bastião reconstruído. Clique numa casa para construir, ou tecle 1 a 8 e clique nas casas. A trilha no chão é a rota dos inimigos.');
   refreshSelectedPanel();
   updatePlacingUI();
   gameOverModal.hidden=true;
 }
 
-function findPath(startCol){
-  var visited=[]; for(var r=0;r<ROWS;r++){ visited.push(new Array(COLS).fill(false)); }
-  var prev={};
-  var q=[[0,startCol]];
-  visited[0][startCol]=true;
-  var head=0;
-  var dirs=[[0,1],[0,-1],[1,0],[-1,0]];
+// ---------------------------------------------------------------------------
+// Rota
+//
+// Quem anda sai do portal (centro da linha 0) e desce por um campo de
+// distâncias até o bastião, refeito a cada mudança no tabuleiro. A trilha
+// desenhada no chão sai do mesmo campo, então é exatamente o caminho que os
+// inimigos fazem; e quem já está andando troca de caminho quando uma torre
+// fecha o seu, em vez de atravessá-la.
+// ---------------------------------------------------------------------------
+var PORTAL_COL=Math.floor(COLS/2);
+var FAR=1e9;
+var DIRS4=[[1,0],[-1,0],[0,1],[0,-1]];
+var routeField=null, routeVersion=0, routeCache=null;
+
+/** A casa deixa passar quem anda? Portal e bastião sempre; a armadilha também. */
+function cellOpen(r,c){
+  if(r===0||r===ROWS-1) return true;
+  var o=grid[r][c];
+  return o===null || !!o.walkable;
+}
+
+/** Passos de cada casa até o bastião. `fechada` simula uma torre a mais. */
+function buildField(fechada){
+  var f=[], q=[], head=0;
+  for(var r=0;r<ROWS;r++) f.push(new Array(COLS).fill(FAR));
+  for(var c=0;c<COLS;c++){ f[ROWS-1][c]=0; q.push(ROWS-1,c); }
   while(head<q.length){
-    var cur=q[head++]; var r=cur[0], c=cur[1];
-    if(r===ROWS-1){
-      var path=[[r,c]]; var k=r+','+c;
-      while(prev[k]){ var p=prev[k]; path.push(p); k=p[0]+','+p[1]; }
-      path.reverse();
-      return path;
-    }
+    var cr=q[head++], cc=q[head++], d=f[cr][cc]+1;
     for(var i=0;i<4;i++){
-      var nr=r+dirs[i][0], nc=c+dirs[i][1];
-      if(nr<0||nr>=ROWS||nc<0||nc>=COLS) continue;
-      if(visited[nr][nc]) continue;
-      var ocupante=grid[nr][nc];
-      var open=(nr===0||nr===ROWS-1||ocupante===null||(ocupante!=='PENDING'&&ocupante.walkable));
-      if(!open) continue;
-      visited[nr][nc]=true;
-      prev[nr+','+nc]=[r,c];
-      q.push([nr,nc]);
+      var nr=cr+DIRS4[i][0], nc=cc+DIRS4[i][1];
+      if(nr<0||nr>=ROWS||nc<0||nc>=COLS||f[nr][nc]!==FAR) continue;
+      if(!cellOpen(nr,nc) || (fechada && nr===fechada.row && nc===fechada.col)) continue;
+      f[nr][nc]=d; q.push(nr,nc);
     }
   }
-  return null;
+  return f;
 }
-function anyPathExists(){
-  for(var c=0;c<COLS;c++){ if(findPath(c)) return true; }
-  return false;
+
+/**
+ * Casas do caminho mais curto de (r,c) até o bastião, ou null se não houver.
+ * Entre passos igualmente curtos vale descer, depois seguir na mesma direção,
+ * depois os lados: com uma regra fixa, a trilha e a marcha nunca divergem.
+ */
+function pathCells(f, r, c){
+  if(f[r][c]>=FAR) return null;
+  var cells=[[r,c]], dr=1, dc=0;
+  while(f[r][c]>0){
+    var d=f[r][c], opts=[[1,0],[dr,dc],[0,-1],[0,1],[-1,0]], achou=false;
+    for(var i=0;i<opts.length;i++){
+      var nr=r+opts[i][0], nc=c+opts[i][1];
+      if(nr<0||nr>=ROWS||nc<0||nc>=COLS||f[nr][nc]!==d-1) continue;
+      dr=opts[i][0]; dc=opts[i][1]; r=nr; c=nc; achou=true; break;
+    }
+    if(!achou) return null;
+    cells.push([r,c]);
+  }
+  return cells;
 }
+function cellCenter(cell){ return {x:cell[1]*CELL+CELL/2, y:cell[0]*CELL+CELL/2}; }
+function clampCell(x,y){
+  return {row:Math.max(0,Math.min(ROWS-1,Math.floor(y/CELL))), col:Math.max(0,Math.min(COLS-1,Math.floor(x/CELL)))};
+}
+/** Casa onde o inimigo está e casa para onde ele vai agora. */
+function enemyCell(e){ return clampCell(e.x,e.y); }
+function enemyHeading(e){ var wp=e.path && e.path[e.wpIndex]; return wp ? clampCell(wp.x,wp.y) : enemyCell(e); }
+
+/** Refaz o campo e põe quem anda por terra na rota nova, a partir da próxima casa. */
+function refreshRoutes(){
+  routeField=buildField(null);
+  routeVersion++;
+  routeCache=null;
+  if(enemies) for(var i=0;i<enemies.length;i++) reroute(enemies[i]);
+}
+function reroute(e){
+  if(e.flying || e.hp<=0 || e.leaked) return;
+  var h=enemyHeading(e), cells=pathCells(routeField, h.row, h.col);
+  if(!cells) return;   // não acontece: buildProblem() recusa a obra que prenderia alguém
+  e.path=cells.map(cellCenter);
+  e.wpIndex=0;
+}
+
+/** A trilha atual, do portal ao bastião, em coordenadas lógicas. */
+function routePoints(){
+  if(!routeCache){
+    var cells=pathCells(routeField, 0, PORTAL_COL);
+    routeCache=cells ? cells.map(cellCenter) : [];
+  }
+  return routeCache;
+}
+
+/** Como ficaria a trilha com uma torre que bloqueia em (row,col). */
+var previewKey=null, previewCache=null;
+function routeWithBlock(row,col){
+  var key=routeVersion+'|'+row+'|'+col;
+  if(key!==previewKey){
+    var cells=pathCells(buildField({row:row,col:col}), 0, PORTAL_COL);
+    previewKey=key;
+    previewCache={points:cells ? cells.map(cellCenter) : null, blocked:!cells};
+  }
+  return previewCache;
+}
+
+/**
+ * Por que não dá para erguer `type` em (row,col)? '' quando dá. A armadilha
+ * não bloqueia e só precisa da casa livre; o resto não pode fechar a rota do
+ * portal, prender quem já está andando nem cair em cima de um inimigo.
+ */
+function buildProblem(row,col,type){
+  if(row<=0||row>=ROWS-1||col<0||col>=COLS) return 'Não é possível construir ali.';
+  if(grid[row][col]) return 'Espaço já ocupado.';
+  if(UNIT_BASE[type] && UNIT_BASE[type].walkable) return '';
+  var andando=[];
+  for(var i=0;i<enemies.length;i++){
+    var e=enemies[i];
+    if(e.flying || e.hp<=0 || e.leaked) continue;
+    var a=enemyCell(e), h=enemyHeading(e);
+    if((a.row===row && a.col===col) || (h.row===row && h.col===col)) return 'Há um inimigo passando nessa casa.';
+    andando.push(h);
+  }
+  var f=buildField({row:row,col:col});
+  if(f[0][PORTAL_COL]>=FAR) return 'Isso fecharia a rota dos inimigos.';
+  for(var k=0;k<andando.length;k++){
+    if(f[andando[k].row][andando[k].col]>=FAR) return 'Isso prenderia um inimigo no labirinto.';
+  }
+  return '';
+}
+
 function findNearestEmptyCell(row,col){
   var maxR=Math.max(ROWS,COLS);
   for(var radius=1; radius<maxR; radius++){
@@ -690,10 +829,10 @@ function findNearestEmptyCell(row,col){
 function getBaseStats(u){
   var level=u.level||1, b=UNIT_BASE[u.type], stats=Object.assign({},b);
   if(level<5){
-    stats.hp=Math.round(b.hp*(1+(level-1)*0.10));
-    stats.dmg=+(b.dmg*(1+(level-1)*0.08)).toFixed(1);
-    stats.range=b.range+(level-1)*2;
-    stats.atkSpd=+(b.atkSpd*(1+(level-1)*0.025)).toFixed(2);
+    stats.hp=Math.round(b.hp*(1+(level-1)*LEVEL_HP));
+    stats.dmg=+(b.dmg*(1+(level-1)*LEVEL_DMG)).toFixed(1);
+    stats.range=b.range+(level-1)*LEVEL_RANGE;
+    stats.atkSpd=+(b.atkSpd*(1+(level-1)*LEVEL_SPD)).toFixed(2);
     return stats;
   }
   var br=BRANCHES[u.type][u.branch], early=br.tier2, advanced=br.tier3;
@@ -709,8 +848,9 @@ function getBaseStats(u){
     stats.range=advanced.range+extra*2;
     stats.atkSpd=+(advanced.atkSpd*(1+extra*0.025)).toFixed(2);
   }
+  stats.dmg=+(stats.dmg*BRANCH_CARRY).toFixed(1);
   // A troca de ramo não pode reduzir a vida já comprada nos níveis 1–4.
-  stats.hp=Math.max(Math.round(b.hp*1.3),Math.round(stats.hp));
+  stats.hp=Math.max(Math.round(b.hp*(1+3*LEVEL_HP)),Math.round(stats.hp));
   var milestones=TOWER_LEVELS[u.type][u.branch];
   [10,15,20].forEach(function(at){ if(level>=at) Object.assign(stats,milestones[at]); });
   if(u.type==='necro' && u.branch==='senhor' && level<10){
@@ -723,7 +863,8 @@ function visualTier(level){ return level>=20?5:level>=15?4:level>=10?3:level>=5?
 function evolutionCost(u, nextLevel, branchKey){
   if(nextLevel===5) return BRANCHES[u.type][branchKey].tier2.cost;
   if(nextLevel===10) return BRANCHES[u.type][u.branch].tier3.cost;
-  return Math.round(5+nextLevel*1.7+(nextLevel>=15?8:0));
+  var f=LEVEL_COST[nextLevel] || (nextLevel<10 ? 1 : nextLevel<15 ? 1.4 : 1.6);
+  return Math.max(3, Math.round(UNIT_BASE[u.type].cost*f));
 }
 
 function makeUnit(type, row, col){
@@ -826,7 +967,7 @@ function updateBosses(dt, now){
     if(b.hp<=0) continue;
 
     // Convoca reforços no próprio lugar, seguindo o mesmo caminho.
-    if(b.spawns){
+    if(b.spawns && (b.spawned||0)<b.spawns.max){
       b.spawnCd-=dt;
       if(b.spawnCd<=0){
         b.spawnCd=b.spawns.interval;
@@ -836,6 +977,7 @@ function updateBosses(dt, now){
             b.x+Math.cos(a)*b.r*1.2, b.y+Math.sin(a)*b.r*1.2,
             b.path, b.wpIndex, b.traveled));
         }
+        b.spawned=(b.spawned||0)+b.spawns.count;
         floatingTexts.push(mkFloat(b.x, b.y-b.r, 'reforços!', '#e0a89c'));
       }
     }
@@ -848,6 +990,7 @@ function updateBosses(dt, now){
           var f=fallen[k];
           if(dist(b,f)>b.raise.range) continue;
           var rev=makeEnemy(f.type, f.x, f.y, f.path, f.wpIndex, f.traveled);
+          reroute(rev);   // o caminho guardado pode ter sido fechado depois da morte
           rev.maxHp=Math.max(1, Math.round(rev.maxHp*b.raise.fraction));
           rev.hp=rev.maxHp;
           rev.bounty=Math.round(rev.bounty*0.4);   // não vira fonte infinita de ouro
@@ -968,7 +1111,12 @@ function updateMinions(dt, now){
  * parado batendo num fantasma que nunca morre.
  */
 function removeUnit(u){
+  leaveCombat(u);
   grid[u.row][u.col]=null;
+  // A casa abriu: quem está andando pode encurtar caminho por ela.
+  refreshRoutes();
+}
+function leaveCombat(u){
   units=units.filter(function(x){ return x!==u; });
   for(var i=0;i<enemies.length;i++){
     if(enemies[i].target===u) enemies[i].target=null;
@@ -978,11 +1126,31 @@ function removeUnit(u){
   if(selectedUnit===u){ selectedUnit=null; refreshSelectedPanel(); }
 }
 
+/**
+ * Torre derrubada vira ruína: para de atirar, mas continua na casa (a rota não
+ * muda no meio da onda) e volta no mesmo nível quando a onda acaba. Antes ela
+ * sumia com todo o ouro investido, e o labirinto, que encosta todas as torres
+ * na trilha, perdia para um corredor reto: cada torre caída voltava no nível 1.
+ */
 function destroyUnit(u){
   u.hp=0;
-  removeUnit(u);
+  leaveCombat(u);
+  u.ruin=true;
+  ruins.push(u);
   attackFX.push({kind:'death',x1:u.x,y1:u.y,x2:u.x,y2:u.y,life:0.3,maxLife:0.3,color:'#c1503d',splashR:26});
-  log(u.name+' foi destruída!');
+  log(u.name+' caiu em ruínas: volta no fim da onda.');
+}
+function restoreRuins(){
+  for(var i=0;i<ruins.length;i++){
+    var u=ruins[i];
+    u.ruin=false;
+    units.push(u);
+    recomputeUnitStats(u);   // relíquia tomada enquanto ela estava caída
+    u.hp=u.maxHp;
+  }
+  var n=ruins.length;
+  ruins=[];
+  return n;
 }
 
 function creditKill(u){
@@ -1148,13 +1316,20 @@ function refreshBuilderPanel(){
   refreshBuilderEvolveButtons();
 }
 
+// Vida dos inimigos: +WAVE_HP por onda mais WAVE_HP2 ao quadrado. O começo é
+// o de antes (a onda 5 já é exigente); o termo quadrado acompanha o ouro
+// acumulado, que com evoluções que rendem vira força de verdade no fim. Chefes
+// seguem a mesma curva, com BOSS_HP: antes cresciam bem menos que os comuns e
+// viravam inimigo fraco nas ondas 15 e 20. Números calibrados com
+// tests/simulador.mjs (onda 20: ×33 a vida da onda 1).
+var WAVE_HP=0.2, WAVE_HP2=0.08, BOSS_HP=0.55;
 function scaledEnemy(type, w){
   var b=ENEMY_BASE[type];
-  var mult=1+(w-1)*0.2, bMult=1+(w-1)*0.1;
+  var mult=1+(w-1)*WAVE_HP+(w-1)*(w-1)*WAVE_HP2, bMult=1+(w-1)*0.1;
   var hp=Math.round(b.hp*mult), bounty=Math.round(b.bounty*bMult);
   if(b.boss){
     var bw=Math.max(1,w/5);
-    hp=Math.round(b.hp*(1+(bw-1)*0.35));
+    hp=Math.round(b.hp*mult*BOSS_HP);
     bounty=Math.round(b.bounty*(1+(bw-1)*0.25));
   }
   return {type:type, hp:hp, maxHp:hp, speed:b.speed, armor:b.armor, bounty:bounty, leak:b.leak, color:b.color, r:b.r};
@@ -1311,21 +1486,16 @@ function makeEnemy(type, x, y, path, wpIndex, traveled){
 
 function spawnOne(type){
   var base=ENEMY_BASE[type];
-  var cols=[]; for(var i=0;i<COLS;i++) cols.push(i);
-  for(var i=cols.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=cols[i]; cols[i]=cols[j]; cols[j]=tmp; }
-
   var wp;
   if(base.flying){
-    // Voa reto do portal ao bastião: o labirinto de torres não o afeta.
-    var fc=cols[0];
+    // Voa reto do portal ao bastião, numa coluna qualquer: o labirinto não o afeta.
+    var fc=Math.floor(Math.random()*COLS);
     wp=[{x:fc*CELL+CELL/2, y:CELL/2}, {x:fc*CELL+CELL/2, y:(ROWS-1)*CELL+CELL/2}];
   } else {
-    var path=null;
-    for(var i=0;i<cols.length;i++){ var p=findPath(cols[i]); if(p){ path=p; break; } }
-    if(!path){ var mid=Math.floor(COLS/2); path=[[0,mid],[ROWS-1,mid]]; }
-    wp=path.map(function(cell){ return {x:cell[1]*CELL+CELL/2, y:cell[0]*CELL+CELL/2}; });
+    // Quem anda sai do portal e segue a trilha.
+    var cells=pathCells(routeField, 0, PORTAL_COL) || [[0,PORTAL_COL],[ROWS-1,PORTAL_COL]];
+    wp=cells.map(cellCenter);
   }
-
   enemies.push(makeEnemy(type, wp[0].x, wp[0].y, wp, 1, 0));
 }
 
@@ -1349,6 +1519,8 @@ function completeWave(now){
     if(units[i].hp<units[i].maxHp){ units[i].hp=units[i].maxHp; repaired++; }
   }
   if(repaired){ log(repaired+' torre(s) reparada(s).'); }
+  var reerguidas=restoreRuins();
+  if(reerguidas){ log(reerguidas+' torre(s) reerguida(s) das ruínas.'); }
   var bonus=ganharOuro(6+wave*1);
   log('Onda '+wave+' concluída! +'+bonus+'g');
   wave+=1;
@@ -1415,8 +1587,8 @@ function showGameOver(){
   finalWaveEl.textContent='onda '+wave;
   modalBestEl.textContent='onda '+best;
   gameOverModal.hidden=false;
-  placing=null; updatePlacingUI();
-  buildMenu.hidden=true;
+  relicOffer=null; relicModal.hidden=true;
+  placing=null; buildCell=null; updatePlacingUI();
 }
 
 function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
@@ -1517,13 +1689,19 @@ function tickStatus(e, dt, now){
   e.fx.poisoned=hasStatus(e,'poison',now);
 }
 
+// Armadura amortece o golpe físico por inteiro e a magia pela metade
+// (MAGIC_ARMOR). É o que dá ao Mago, à Bobina, à Gélida, ao Druida e ao
+// Necromante um papel contra Golem e Cavaleiro Esqueleto. Golpe nenhum faz
+// menos que ARMOR_FLOOR do dano: antes, Arqueira contra Golem tirava 1.
+var MAGIC_ARMOR=0.5, ARMOR_FLOOR=0.25;
 /**
  * Aplica um acerto de torre num inimigo: dano já descontado de armadura, mais
  * todo efeito que a torre carregue. Centralizado porque a cadeia de raios
  * precisa repetir exatamente isto a cada salto.
  */
 function hitEnemy(u, e, dmgMult, now){
-  var effArmor=effectiveArmor(e,now)*(1-(u.armorPierce||0));
+  var magico=UNIT_BASE[u.type].dmgType==='magico';
+  var effArmor=effectiveArmor(e,now)*(1-(u.armorPierce||0))*(magico ? MAGIC_ARMOR : 1);
   var raw=u.dmg*dmgMult;
   if(u.berserk) raw*=1+u.berserk*(1-u.hp/u.maxHp);
   if(u.bossBonus && e.boss) raw*=u.bossBonus;
@@ -1531,7 +1709,7 @@ function hitEnemy(u, e, dmgMult, now){
   if(u.crit && Math.random()<u.crit.chance) raw*=u.crit.mult;
   if(u.execute && e.hp/e.maxHp<=u.execute) raw*=1.8;
   if(e.frozenWeakUntil>now && UNIT_BASE[u.type].dmgType==='fisico') raw*=1+(e.frozenWeakPower||0);
-  var dmg=Math.max(1, Math.round(raw-effArmor));
+  var dmg=Math.max(1, Math.round(Math.max(raw*ARMOR_FLOOR, raw-effArmor)));
   e.hp-=dmg;
   e.lastHitBy=u;
   e.lastDamageAt=now;
@@ -1558,43 +1736,65 @@ function canHit(u, e){
 }
 function mkFloat(x,y,text,color){ return {x:x,y:y,text:text,color:color,life:0.9,vy:34}; }
 
-function commandBuild(row,col){
-  if(builder.state!=='idle'){ log('O Mestre de Obras já está ocupado.'); return; }
-  if(row<=0||row>=ROWS-1){ log('Não é possível construir ali.'); return; }
-  if(grid[row][col]){ log('Espaço já ocupado.'); return; }
-  var base=UNIT_BASE[placing];
-  if(gold<base.cost){ log('Ouro insuficiente.'); return; }
-  builder.targetRow=row; builder.targetCol=col; builder.buildType=placing;
-  builder.state='walking';
-  log('Mestre de Obras a caminho...');
-  placing=null; updatePlacingUI();
-}
+// ---------------------------------------------------------------------------
+// Obras
+//
+// Cada pedido reserva a casa na hora: o ouro sai, a trilha já desvia e a casa
+// mostra o canteiro. O Mestre de Obras vai erguendo na ordem dos pedidos, sem
+// recusar ordem por estar ocupado. Cancelar um canteiro devolve tudo.
+// ---------------------------------------------------------------------------
+var BUILD_TIME=0.55;
 
-function commitBuild(row,col,type){
-  if(row<=0||row>=ROWS-1||grid[row][col]){ builder.state='idle'; return; }
+function orderBuild(row,col,type){
   var base=UNIT_BASE[type];
-  if(gold<base.cost){ log('Ouro insuficiente — construção cancelada.'); builder.state='idle'; return; }
-  grid[row][col]='PENDING';
-  if(!anyPathExists()){
-    grid[row][col]=null;
-    log('Isso bloquearia a rota — construção cancelada!');
-    builder.state='idle';
-    return;
-  }
+  if(!base || type==='builder') return false;
+  var problema=buildProblem(row,col,type);
+  if(problema){ log(problema); return false; }
+  if(gold<base.cost){ log('Ouro insuficiente para a '+base.name+'.'); return false; }
   gold-=base.cost;
-  var u=makeUnit(type,row,col);
-  grid[row][col]=u;
-  units.push(u);
-  log(u.name+' construída!');
-  attackFX.push({kind:'build',x1:u.x,y1:u.y,x2:u.x,y2:u.y,life:0.3,maxLife:0.3,color:'#f2c15a',splashR:18});
-  var next=findNearestEmptyCell(row,col);
-  if(next){ builder.targetRow=next.row; builder.targetCol=next.col; builder.state='walking'; }
-  else { builder.state='idle'; }
+  var o={id:idCounter++, pending:true, type:type, row:row, col:col,
+         x:col*CELL+CELL/2, y:row*CELL+CELL/2,
+         cost:base.cost, name:base.name, color:base.color, walkable:!!base.walkable};
+  grid[row][col]=o;
+  orders.push(o);
+  refreshRoutes();
+  return true;
 }
 
-// Setas do teclado: andar livre com o Mestre de Obras. Assume o controle
-// quando ele está parado ou só voltando para uma casa vazia; uma ordem de
-// construção em andamento é cancelada (o ouro só sai no commitBuild).
+function cancelOrder(o){
+  var i=orders.indexOf(o);
+  if(i<0) return;
+  orders.splice(i,1);
+  if(grid[o.row][o.col]===o) grid[o.row][o.col]=null;
+  gold+=o.cost;   // nada foi erguido: devolve tudo
+  if(builder.order===o){ builder.order=null; builder.buildType=null; if(builder.state==='building') builder.state='idle'; }
+  if(selectedUnit===o){ selectedUnit=null; refreshSelectedPanel(); }
+  refreshRoutes();
+  log('Obra cancelada: +'+o.cost+'g.');
+}
+
+function finishOrder(o){
+  var i=orders.indexOf(o);
+  if(i<0) return;
+  orders.splice(i,1);
+  var u=makeUnit(o.type,o.row,o.col);
+  grid[o.row][o.col]=u;
+  units.push(u);
+  refreshRoutes();
+  log('Obra pronta: '+u.name+'.');
+  attackFX.push({kind:'build',x1:u.x,y1:u.y,x2:u.x,y2:u.y,life:0.3,maxLife:0.3,color:'#f2c15a',splashR:18});
+  if(selectedUnit===o){ selectedUnit=u; refreshSelectedPanel(); }
+}
+
+/** Sem obra a fazer, sai de cima da torre que acabou de erguer. */
+function parkBuilder(){
+  var next=findNearestEmptyCell(builder.row,builder.col);
+  if(next){ builder.targetRow=next.row; builder.targetCol=next.col; builder.state='walking'; }
+  else builder.state='idle';
+}
+
+// Setas do teclado: andar livre com o Mestre de Obras. Enquanto as setas
+// estiverem apertadas a fila de obras espera; soltou, ele volta a ela.
 var BUILDER_MANUAL_SPEED=BUILDER_SPEED*0.8;
 var builderKeys={up:false,down:false,left:false,right:false};
 function updateBuilderManual(dt){
@@ -1605,10 +1805,6 @@ function updateBuilderManual(dt){
     return false;
   }
   if(builder.state==='building') return false; // não larga o martelo no meio
-  if(builder.state==='walking' && builder.buildType && !builder.manualMove){
-    builder.buildType=null;
-    log('Construção cancelada — você assumiu o Mestre de Obras.');
-  }
   var len=Math.sqrt(mx*mx+my*my), step=BUILDER_MANUAL_SPEED*dt;
   builder.x=Math.max(CELL/2, Math.min(COLS*CELL-CELL/2, builder.x+mx/len*step));
   builder.y=Math.max(CELL/2, Math.min(ROWS*CELL-CELL/2, builder.y+my/len*step));
@@ -1620,23 +1816,33 @@ function updateBuilderManual(dt){
 
 function updateBuilder(dt){
   if(updateBuilderManual(dt)) return;
-  if(builder.state==='walking'){
-    var tx=builder.targetCol*CELL+CELL/2, ty=builder.targetRow*CELL+CELL/2;
-    var dx=tx-builder.x, dy=ty-builder.y, d=Math.sqrt(dx*dx+dy*dy);
-    var step=BUILDER_SPEED*dt;
-    if(step>=d){
-      builder.x=tx; builder.y=ty; builder.row=builder.targetRow; builder.col=builder.targetCol;
-      if(builder.buildType){ builder.state='building'; builder.buildTimer=0.55; }
-      else { builder.state='idle'; }
-    } else {
-      builder.x+=dx/d*step; builder.y+=dy/d*step;
-    }
-  } else if(builder.state==='building'){
+  var o=builder.order;
+  if(o && orders.indexOf(o)<0){   // cancelada no meio do caminho
+    o=builder.order=null; builder.buildType=null;
+    if(builder.state==='building') builder.state='idle';
+  }
+  if(builder.state==='building'){
     builder.buildTimer-=dt;
+    if(o) o.progress=Math.min(1, 1-builder.buildTimer/BUILD_TIME);
     if(builder.buildTimer<=0){
-      var bt=builder.buildType; builder.buildType=null;
-      commitBuild(builder.targetRow, builder.targetCol, bt);
+      builder.order=null; builder.buildType=null; builder.state='idle';
+      finishOrder(o);
+      if(!orders.length) parkBuilder();
     }
+    return;
+  }
+  if(!o && orders.length) o=builder.order=orders[0];
+  if(o){ builder.targetRow=o.row; builder.targetCol=o.col; builder.buildType=o.type; builder.state='walking'; }
+  if(builder.state!=='walking') return;
+  var tx=builder.targetCol*CELL+CELL/2, ty=builder.targetRow*CELL+CELL/2;
+  var dx=tx-builder.x, dy=ty-builder.y, d=Math.sqrt(dx*dx+dy*dy);
+  var step=BUILDER_SPEED*dt;
+  if(step>=d){
+    builder.x=tx; builder.y=ty; builder.row=builder.targetRow; builder.col=builder.targetCol;
+    if(o){ builder.state='building'; builder.buildTimer=BUILD_TIME; }
+    else builder.state='idle';
+  } else {
+    builder.x+=dx/d*step; builder.y+=dy/d*step;
   }
 }
 
@@ -1862,12 +2068,12 @@ function update(dt, now){
   }
   enemies=survivors.concat(spawned);
 
-  if(phase==='wave' && spawnedIdx>=spawnQueue.length && enemies.length===0){
-    completeWave(now);
-  }
-
+  // A derrota vem antes do fim da onda: se o último inimigo vazou e levou a
+  // última vida, a onda não conta como vencida (nem oferece relíquia).
   if(lives<=0 && phase!=='over'){
     lives=0; phase='over'; showGameOver();
+  } else if(phase==='wave' && spawnedIdx>=spawnQueue.length && enemies.length===0){
+    completeWave(now);
   }
 
   for(var i=0;i<floatingTexts.length;i++){ floatingTexts[i].life-=dt; floatingTexts[i].y-=floatingTexts[i].vy*dt; }
@@ -1898,14 +2104,35 @@ function updateHUD(now){
     sendWaveBtn.disabled=true;
   }
 
-  var affordCards=document.querySelectorAll('.unit-card');
-  affordCards.forEach(function(btn){
-    var type=btn.getAttribute('data-unit');
-    btn.disabled = gold < UNIT_BASE[type].cost;
+  updateShop();
+  if(selectedUnit){ updateEvolveAfford(); }
+}
+
+// Loja do Mestre de Obras. Refeita a cada quadro porque o ouro entra o tempo
+// todo e os inimigos andam: uma casa marcada pode deixar de aceitar muro
+// quando alguém pisa nela ou quando ela passa a fechar a rota.
+var shopCards=document.querySelectorAll('.unit-card');
+var shopKey='';
+function updateShop(){
+  if(buildCell && grid[buildCell.row][buildCell.col]) buildCell=null;   // virou obra
+  var problema=buildCell ? buildProblem(buildCell.row, buildCell.col, 'archer') : '';
+  shopCards.forEach(function(btn){
+    var type=btn.getAttribute('data-unit'), base=UNIT_BASE[type];
+    btn.disabled = gold<base.cost || (!!problema && !base.walkable);
     btn.classList.toggle('active', placing===type);
   });
-
-  if(selectedUnit){ updateEvolveAfford(); }
+  var titulo, dica;
+  if(buildCell){ titulo='Construir aqui'; dica='— escolha a torre'; }
+  else if(placing){ titulo=UNIT_BASE[placing].name; dica='— clique nas casas · Esc para parar'; }
+  else { titulo='Construir'; dica='— clique numa casa ou tecle 1 a 8'; }
+  var chave=titulo+'|'+dica+'|'+problema;
+  if(chave===shopKey) return;
+  shopKey=chave;
+  buildTitleEl.textContent=titulo;
+  buildHintEl.textContent=dica;
+  buildNoteEl.hidden=!problema;
+  buildNoteEl.textContent=problema ? problema+' Aqui só cabe a Armadilha, que não bloqueia.' : '';
+  stageEl.classList.toggle('build-open', !!(buildCell||placing));
 }
 
 function draw(){
@@ -1976,6 +2203,20 @@ function refreshSelectedPanel(){
   var u=selectedUnit;
   if(u.type==='builder'){ refreshBuilderPanel(); return; }
   sellBtn.hidden=false;
+  if(u.pending){
+    // Canteiro: ainda não é torre. Mostra a fila e deixa desistir sem perda.
+    var pos=orders.indexOf(u);
+    var situacao=(builder.order===u) ? (builder.state==='building' ? 'erguendo' : 'Mestre a caminho')
+                                     : (pos+1)+'º na fila';
+    selectedBody.innerHTML=
+      '<img class="unit-portrait" src="sprites/towers/'+u.type+'.png" alt="">'+
+      '<div class="sel-row"><span>'+u.name+'</span><b>em obra</b></div>'+
+      '<div class="sel-row"><span>Situação</span><b>'+situacao+'</b></div>';
+    evolveButtonsEl.innerHTML='';
+    sellBtn.textContent='Cancelar obra (+'+u.cost+'g)';
+    return;
+  }
+  sellBtn.textContent='Vender (+'+Math.round(u.cost*0.7)+'g)';
   var nextT=null;
   for(var i=0;i<VET_THRESHOLDS.length;i++){ if(u.kills<VET_THRESHOLDS[i]){ nextT=VET_THRESHOLDS[i]; break; } }
   var killsLine = nextT!==null ? (u.kills+' / '+nextT) : (u.kills+' (máx.)');
@@ -2016,6 +2257,27 @@ function handleUnitClick(u){
   refreshSelectedPanel();
 }
 
+/**
+ * Escolha de torre, venha da carta ou da tecla. Com uma casa marcada, a obra
+ * vai para ela; sem casa, a torre fica na mão para erguer em série.
+ */
+var SHOP_ORDER=['militia','archer','mage','frost','lightning','trap','necro','nature'];
+function chooseTower(type){
+  if(phase==='over') return;
+  if(buildCell){
+    if(orderBuild(buildCell.row, buildCell.col, type)) buildCell=null;
+    return;
+  }
+  if(placing!==type && gold<UNIT_BASE[type].cost){ log('Ouro insuficiente para a '+UNIT_BASE[type].name+'.'); return; }
+  placing=(placing===type) ? null : type;
+  selectedUnit=null; refreshSelectedPanel();
+  updatePlacingUI();
+}
+
+function clearChoice(){
+  placing=null; buildCell=null; updatePlacingUI();
+}
+
 // Converte coordenadas de tela para o espaço lógico do tabuleiro (0..LOGICAL_W,
 // 0..LOGICAL_H) pelo raycast do renderer 3D.
 function screenToLogical(clientX, clientY){
@@ -2033,31 +2295,37 @@ function updatePointer(clientX, clientY){
 viewport.addEventListener('pointermove', function(e){ updatePointer(e.clientX,e.clientY); });
 viewport.addEventListener('pointerdown', function(e){ updatePointer(e.clientX,e.clientY); });
 viewport.addEventListener('pointerleave', function(){ hoverCell=null; lastMouseX=lastMouseY=null; });
-viewport.addEventListener('contextmenu', function(e){ e.preventDefault(); placing=null; updatePlacingUI(); });
+viewport.addEventListener('contextmenu', function(e){ e.preventDefault(); clearChoice(); });
 viewport.addEventListener('click', function(e){
   if(phase==='over') return;
   updatePointer(e.clientX, e.clientY);
-  if(lastMouseX!==null){
-    var db=Math.hypot(lastMouseX-builder.x, lastMouseY-builder.y);
-    if(db<=20){
-      buildMenu.hidden=!buildMenu.hidden;
-      // O mesmo clique também abre o painel de status/evolução do Mestre de
-      // Obras (reaproveita o unit-popup das torres, que fica no outro canto).
-      selectedUnit = buildMenu.hidden ? null : builder;
-      refreshSelectedPanel();
-      return;
-    }
-  }
-  buildMenu.hidden=true;
-  if(!hoverCell) return;
+  if(lastMouseX===null || !hoverCell) return;
   var row=hoverCell.row, col=hoverCell.col;
-  if(placing){ commandBuild(row,col); return; }
+  // Torre na mão: todo clique é um pedido de obra, mesmo em cima do Mestre.
+  if(placing){ orderBuild(row,col,placing); return; }
+  // O próprio Mestre de Obras: ficha e vocações.
+  if(Math.hypot(lastMouseX-builder.x, lastMouseY-builder.y)<=20){
+    buildCell=null;
+    selectedUnit=(selectedUnit===builder) ? null : builder;
+    refreshSelectedPanel();
+    return;
+  }
   var occ=(row>0 && row<ROWS-1) ? grid[row][col] : null;
-  if(occ){ handleUnitClick(occ); } else { selectedUnit=null; refreshSelectedPanel(); }
+  if(occ && occ.ruin){ buildCell=null; log(occ.name+' está em ruínas: volta no fim da onda.'); return; }
+  if(occ){ buildCell=null; handleUnitClick(occ); return; }
+  selectedUnit=null; refreshSelectedPanel();
+  // Casa vazia: marca para construir; clicar de novo desmarca.
+  var mesma=buildCell && buildCell.row===row && buildCell.col===col;
+  buildCell=(row>0 && row<ROWS-1 && !mesma) ? {row:row,col:col} : null;
 });
 var BUILDER_KEY={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
 window.addEventListener('keydown', function(e){
-  if(e.key==='Escape'){ placing=null; selectedUnit=null; buildMenu.hidden=true; updatePlacingUI(); refreshSelectedPanel(); }
+  if(e.key==='Escape'){ clearChoice(); selectedUnit=null; refreshSelectedPanel(); }
+  // 1 a 8: as torres, na ordem da loja.
+  if(e.key>='1' && e.key<='8' && !e.ctrlKey && !e.metaKey && !e.altKey){
+    chooseTower(SHOP_ORDER[Number(e.key)-1]);
+    e.preventDefault();
+  }
   var dir=BUILDER_KEY[e.code];
   if(dir){ builderKeys[dir]=true; e.preventDefault(); }
 });
@@ -2073,18 +2341,12 @@ window.addEventListener('blur', function(){
 popupClose.addEventListener('click', function(){ selectedUnit=null; refreshSelectedPanel(); });
 
 document.querySelectorAll('.unit-card').forEach(function(btn){
-  btn.addEventListener('click', function(){
-    var type=btn.getAttribute('data-unit');
-    if(gold<UNIT_BASE[type].cost) return;
-    placing = (placing===type) ? null : type;
-    buildMenu.hidden=true;
-    selectedUnit=null; refreshSelectedPanel();
-    updatePlacingUI();
-  });
+  btn.addEventListener('click', function(){ chooseTower(btn.getAttribute('data-unit')); });
 });
 
 sellBtn.addEventListener('click', function(){
   if(!selectedUnit || selectedUnit.type==='builder') return;
+  if(selectedUnit.pending){ cancelOrder(selectedUnit); return; }
   var refund=Math.round(selectedUnit.cost*0.7);
   removeUnit(selectedUnit);
   gold+=refund;
@@ -2107,12 +2369,31 @@ restartBtn.addEventListener('click', function(){ resetGame(); });
 // O núcleo do jogo continua 100% em coordenadas lógicas 2D; o renderer só lê.
 // ---------------------------------------------------------------------------
 function readState(){
+  // Prévia da trilha: com uma torre na mão, a casa sob o cursor; com uma casa
+  // marcada, ela mesma (a loja ainda não sabe a torre, então supõe um muro).
+  var alvo=null, muro=true, hoverValid=null;
+  if(placing && hoverCell){
+    alvo=hoverCell; muro=!UNIT_BASE[placing].walkable;
+    hoverValid=!buildProblem(hoverCell.row, hoverCell.col, placing);
+  } else if(buildCell){ alvo=buildCell; }
+  var previa=(alvo && muro && alvo.row>0 && alvo.row<ROWS-1 && !grid[alvo.row][alvo.col])
+    ? routeWithBlock(alvo.row, alvo.col) : null;
   return {
     units:units, enemies:enemies, builder:builder,
     attackFX:attackFX, floatingTexts:floatingTexts, grid:grid,
     minions:minions,
     placing:placing, hoverCell:hoverCell, selectedUnit:selectedUnit,
-    phase:phase, wave:wave, lives:lives, gold:gold
+    phase:phase, wave:wave, lives:lives, gold:gold,
+    // Obras na fila (canteiros) e a casa marcada para construir.
+    orders:orders, buildCell:buildCell,
+    // Torres derrubadas nesta onda: ocupam a casa e voltam quando ela acaba.
+    ruins:ruins,
+    // Trilha dos inimigos de terra, em pontos lógicos do portal ao bastião,
+    // e como ela ficaria com a obra em vista (routeBlocked: fecharia a rota).
+    route:routePoints(),
+    routePreview:previa ? previa.points : null,
+    routeBlocked:!!(previa && previa.blocked),
+    hoverValid:hoverValid
   };
 }
 
@@ -2154,7 +2435,7 @@ var GAME={
   COLS:COLS, ROWS:ROWS, CELL:CELL, LOGICAL_W:LOGICAL_W, LOGICAL_H:LOGICAL_H,
   // O renderer 3D engole o menu de contexto para poder usar o botão direito
   // como arrasto de câmera, então é ele quem avisa quando o clique foi parado.
-  cancelPlacing:function(){ placing=null; updatePlacingUI(); },
+  cancelPlacing:clearChoice,
   UNIT_BASE:UNIT_BASE, ENEMY_BASE:ENEMY_BASE, BRANCHES:BRANCHES,
   TYPE_NAMES:TYPE_NAMES, VET_TITLES:VET_TITLES,
   readState:readState,
@@ -2162,6 +2443,26 @@ var GAME={
   detachRenderer:detachRenderer
 };
 window.BastionLine=GAME;
+
+// Ganchos dos testes de equilíbrio (tests/equilibrio.test.mjs), que rodam este
+// script no Node com um relógio próprio. No navegador nada define a função.
+if(typeof window.__BASTION_TESTE__==='function'){
+  window.__BASTION_TESTE__({
+    update:update, resetGame:resetGame, orderBuild:orderBuild, cancelOrder:cancelOrder,
+    evolveUnit:evolveUnit, takeRelic:takeRelic, removeUnit:removeUnit, startWave:startWave,
+    buildProblem:buildProblem, routePoints:routePoints, getBaseStats:getBaseStats, hitEnemy:hitEnemy, destroyUnit:destroyUnit,
+    evolutionCost:evolutionCost, scaledEnemy:scaledEnemy, generateWave:generateWave,
+    UNIT_BASE:UNIT_BASE, ENEMY_BASE:ENEMY_BASE, BRANCHES:BRANCHES, TOWER_LEVELS:TOWER_LEVELS,
+    COLS:COLS, ROWS:ROWS, CELL:CELL, PORTAL_COL:PORTAL_COL,
+    estado:function(){
+      return {units:units, ruins:ruins, enemies:enemies, orders:orders, grid:grid, builder:builder,
+              gold:gold, lives:lives, wave:wave, phase:phase, relicOffer:relicOffer, relics:relics,
+              faltamNascer:(phase==='wave' && spawnQueue) ? spawnQueue.length-spawnedIdx : 0};
+    },
+    darOuro:function(v){ gold+=v; },
+    darVidas:function(v){ lives+=v; }
+  });
+}
 
 window.addEventListener('resize', function(){
   if(renderer3d && renderer3d.resize) renderer3d.resize();
@@ -2192,7 +2493,7 @@ requestAnimationFrame(frame);
   var pixel=/[?&]visual=pixel(&|$)/.test(location.search);
   var s=document.createElement('script');
   s.type='module';
-  s.src=pixel ? 'js/render2d/index.js?v=pixel-1' : 'js/render3d/index.js?v=siege-art-6';
+  s.src=pixel ? 'js/render2d/index.js?v=pixel-2' : 'js/render3d/index.js?v=siege-art-7';
   document.body.appendChild(s);
   if(pixel){ var m=document.getElementById('bootMsg'); if(m) m.textContent='Carregando o visual pixel…'; }
 })();
