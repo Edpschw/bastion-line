@@ -1,5 +1,6 @@
 // Marcas no chão do tabuleiro 3D: a trilha dos inimigos, a casa marcada para
-// construir e o entulho das torres em ruínas. Só lê o estado do jogo.
+// construir, o anel do inimigo com a ficha aberta e o entulho das torres em
+// ruínas. Só lê o estado do jogo.
 //
 // A trilha é uma fila de setas achatadas que correm do portal ao bastião.
 // Com uma obra em vista, a trilha nova aparece em verde por cima da atual
@@ -59,6 +60,16 @@ export function createGroundMarks(scene, map) {
   marca.rotation.z = Math.PI / 4;
   marca.visible = false;
   scene.add(marca);
+
+  // Inimigo com a ficha aberta: anel vermelho no chão, que o segue.
+  const alvoMat = new THREE.MeshBasicMaterial({
+    color: 0xe0604f, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false
+  });
+  const alvo = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.42, 32), alvoMat);
+  alvo.rotation.x = -Math.PI / 2;
+  alvo.visible = false;
+  alvo.renderOrder = 3;
+  scene.add(alvo);
 
   // Entulho por ruína: pedras baixas na cor da torre, escurecidas.
   const ruinas = new Map();
@@ -123,6 +134,14 @@ export function createGroundMarks(scene, map) {
       marcaMat.opacity = 0.6 + Math.sin(t * 6) * 0.25;
     }
 
+    const e = state.selectedEnemy;
+    alvo.visible = !!e;
+    if (e) {
+      const k = (e.r || 11) / 11;
+      alvo.position.set(map.x(e.x), 0.045, map.z(e.y));
+      alvo.scale.setScalar(k * (1 + Math.sin(t * 5) * 0.06));
+    }
+
     const vivas = new Set();
     for (const u of state.ruins || []) {
       vivas.add(u.id);
@@ -140,6 +159,7 @@ export function createGroundMarks(scene, map) {
     for (const m of [atual, previa]) { scene.remove(m); m.material.dispose(); }
     geo.dispose();
     scene.remove(marca); marca.geometry.dispose(); marcaMat.dispose();
+    scene.remove(alvo); alvo.geometry.dispose(); alvoMat.dispose();
     ruinas.forEach(function (g) { scene.remove(g); g.children.forEach(function (p) { p.material.dispose(); }); });
     ruinas.clear();
     pedraGeo.dispose();

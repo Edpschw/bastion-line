@@ -44,6 +44,17 @@ button{font:inherit;touch-action:manipulation}
 #phaseText{font-size:.8rem;font-weight:600;color:var(--ink);white-space:nowrap}
 .phase-bar{flex:1;min-width:20px;height:10px;border:1px solid #ad8a4d;background:repeating-linear-gradient(90deg,#101719 0 29px,#38403d 29px 30px);box-shadow:inset 0 2px 3px #000}
 .phase-bar-fill{height:100%;width:0;background:linear-gradient(#f0cf88,#a47435);box-shadow:0 0 8px #d8ad5266;transition:width .2s linear}
+/* Prévia da onda: um retrato por tipo de inimigo, com a quantidade. Clicar
+   abre a ficha. Na construção mostra a próxima; na onda, o que falta sair. */
+.wave-preview{display:flex;align-items:center;gap:6px;min-width:0;flex:0 1 auto;overflow:hidden;padding:6px 6px 0 0;margin-top:-6px}
+.wp-label{font-size:.7rem;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.wp-label b{color:var(--hp-bad);font-weight:700}
+.wp-chip{position:relative;display:flex;align-items:center;gap:2px;height:32px;padding:1px 7px 1px 2px;border:1px solid #6d5b3a;border-radius:3px;background:#11191b;color:var(--ink);font:600 .72rem var(--font-number);font-variant-numeric:tabular-nums;cursor:pointer;flex-shrink:0}
+.wp-chip img{width:28px;height:28px;object-fit:contain}
+.wp-chip:hover{border-color:#e0b96c;background:#1d2629}
+.wp-chip.is-boss{border-color:#c4584a;background:#2a1716}
+.wp-chip.is-done{opacity:.35}
+.wp-new{position:absolute;top:-5px;right:-5px;padding:0 3px;font:700 .5rem/11px var(--font-body);letter-spacing:.03em;color:#241b0f;background:var(--accent);border-radius:2px;text-transform:uppercase}
 .btn-send{flex-shrink:0;min-height:40px;padding:8px 16px;font:700 .77rem var(--font-title);color:#241b0f;background:linear-gradient(#f0d395,#c09752);border:2px solid #d7b371;border-bottom-color:#75502d;border-radius:3px;box-shadow:inset 0 0 0 1px #fff0b87a,0 2px 4px #0008;cursor:pointer}
 .btn-send:hover:not(:disabled){background:linear-gradient(#ffe5ac,#dfb367)}
 .btn-send:disabled{background:#343c3d;border-color:#626866;color:#bdc0b5;box-shadow:none;cursor:default}
@@ -134,6 +145,21 @@ button{font:inherit;touch-action:manipulation}
 .relic-card:hover{background:#454b40}
 .relic-card b{font:600 .86rem var(--font-title)}
 .relic-card span{font-size:.8rem;line-height:1.5;color:var(--ink-dim)}
+.modal-card.victory h2{color:var(--accent)}
+.victory-stars{margin:0 0 10px!important;font-size:2.2rem!important;line-height:1!important;letter-spacing:.2em;color:var(--accent)!important;text-shadow:0 2px #000}
+.modal-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.modal-actions .btn-send{margin-top:0}
+.modal-actions .btn-ghost{width:auto;padding:8px 16px}
+
+/* Ficha do inimigo, no mesmo painel da seleção de torre. */
+.enemy-tags{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 2px}
+.enemy-tag{padding:2px 6px;font-size:.66rem;line-height:1.4;border:1px solid #7a6640;border-radius:2px;background:#141b1d;color:var(--ink)}
+.enemy-tag.is-boss{border-color:#c4584a;color:#ffb3a6}
+.enemy-traits{margin:6px 0 0;padding:0;list-style:none;font-size:.72rem;line-height:1.45;color:var(--ink-dim)}
+.enemy-traits li{padding:5px 0;border-bottom:1px solid #d4bb7e22}
+.enemy-traits b{color:var(--ink);font-weight:600}
+.enemy-counter{margin:8px 0 0;font-size:.72rem;line-height:1.45;color:var(--frost)}
+.enemy-counter b{color:var(--frost)}
 
 /* Narrow battlefields: 16px gutters and scrollable command trays. */
 @media(max-width:760px){
@@ -150,6 +176,9 @@ button{font:inherit;touch-action:manipulation}
   .phase-strip{padding:5px 16px;gap:8px;flex-wrap:wrap}
   #phaseText{font-size:.72rem}.btn-send{font-size:.68rem;padding:7px 10px}
   .relic-strip{max-width:70px;flex-wrap:wrap}.relic-pip{width:9px;height:9px}
+  .wave-preview{order:9;flex-basis:100%;overflow-x:auto;scrollbar-width:none}
+  .wp-label{max-width:120px;font-size:.64rem}
+  .wp-chip{height:28px}.wp-chip img{width:24px;height:24px}
   /* Loja compacta no celular: quatro por linha, só ícone, nome e preço. */
   .build-menu{left:12px;right:12px;bottom:12px;width:auto;max-height:46%;padding:10px}
   .shop-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -185,6 +214,7 @@ button{font:inherit;touch-action:manipulation}
   <div class="phase-strip">
     <span class="relic-strip" id="relicStrip" hidden></span>
     <span id="phaseText">Construção</span>
+    <div class="wave-preview" id="wavePreview" aria-label="Inimigos da onda"></div>
     <div class="phase-bar"><div class="phase-bar-fill" id="phaseFill"></div></div>
     <button id="sendWaveBtn" class="btn-send">Enviar onda ▸</button>
   </div>
@@ -215,19 +245,19 @@ button{font:inherit;touch-action:manipulation}
           <kbd class="uc-key">3</kbd>
           <div class="uc-top"><img class="uc-icon" src="sprites/towers/mage.png" alt=""><span class="uc-name">Mago</span></div>
           <div class="uc-cost">20g</div>
-          <div class="uc-stats">HP 16 · DANO 7 · em área<br><b>terra e ar</b></div>
+          <div class="uc-stats">HP 16 · DANO 7 · em área<br><b>terra e ar · mágico</b></div>
         </button>
         <button class="unit-card" data-unit="frost">
           <kbd class="uc-key">4</kbd>
           <div class="uc-top"><img class="uc-icon" src="sprites/towers/frost.png" alt=""><span class="uc-name">Gélida</span></div>
           <div class="uc-cost">16g</div>
-          <div class="uc-stats">HP 20 · DANO 3 · congela<br><b>terra e ar</b></div>
+          <div class="uc-stats">HP 20 · DANO 3 · congela<br><b>terra e ar · mágico</b></div>
         </button>
         <button class="unit-card" data-unit="lightning">
           <kbd class="uc-key">5</kbd>
           <div class="uc-top"><img class="uc-icon" src="sprites/towers/lightning.png" alt=""><span class="uc-name">Bobina</span></div>
           <div class="uc-cost">24g</div>
-          <div class="uc-stats">HP 20 · DANO 7 · em cadeia<br><b>terra e ar</b></div>
+          <div class="uc-stats">HP 20 · DANO 7 · em cadeia<br><b>terra e ar · mágico</b></div>
         </button>
         <button class="unit-card" data-unit="trap">
           <kbd class="uc-key">6</kbd>
@@ -239,19 +269,19 @@ button{font:inherit;touch-action:manipulation}
           <kbd class="uc-key">7</kbd>
           <div class="uc-top"><img class="uc-icon" src="sprites/towers/necro.png" alt=""><span class="uc-name">Necromante</span></div>
           <div class="uc-cost">28g</div>
-          <div class="uc-stats">HP 22 · DANO 6 · invoca<br><b>terra e ar</b></div>
+          <div class="uc-stats">HP 22 · DANO 6 · invoca<br><b>terra e ar · mágico</b></div>
         </button>
         <button class="unit-card" data-unit="nature">
           <kbd class="uc-key">8</kbd>
           <div class="uc-top"><img class="uc-icon" src="sprites/towers/nature.png" alt=""><span class="uc-name">Druida</span></div>
           <div class="uc-cost">18g</div>
-          <div class="uc-stats">HP 26 · DANO 3 · cura torres<br><b>só terra</b></div>
+          <div class="uc-stats">HP 26 · DANO 3 · cura torres<br><b>só terra · mágico</b></div>
         </button>
       </div>
     </div>
 
     <div class="unit-popup" id="selectedPanel" hidden>
-      <div class="unit-popup-head"><h3>Seleção</h3><button class="popup-close" id="popupClose" aria-label="Fechar seleção">×</button></div>
+      <div class="unit-popup-head"><h3 id="selectedTitle">Seleção</h3><button class="popup-close" id="popupClose" aria-label="Fechar seleção">×</button></div>
       <div id="selectedBody"></div>
       <div class="evolve-buttons" id="evolveButtons"></div>
       <button id="sellBtn" class="btn-ghost">Vender</button>
@@ -264,6 +294,19 @@ button{font:inherit;touch-action:manipulation}
         <h2>Relíquia</h2>
         <p>O bastião resistiu ao chefe. Escolha uma bênção.</p>
         <div class="relic-cards" id="relicCards"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="victoryModal" hidden>
+      <div class="modal-card victory">
+        <h2>O bastião resistiu</h2>
+        <p class="victory-stars" id="victoryStars" aria-label="estrelas">★★★</p>
+        <p>As 20 ondas da campanha caíram diante da linha, com <strong id="victoryLives">20 vidas</strong> de sobra.</p>
+        <p class="modal-best" id="victoryBest">Melhor campanha: ★★★</p>
+        <div class="modal-actions">
+          <button id="endlessBtn" class="btn-ghost">Continuar sem fim</button>
+          <button id="againBtn" class="btn-send">Nova campanha</button>
+        </div>
       </div>
     </div>
 
@@ -605,9 +648,16 @@ var gold, lives, wave, best, phase, buildTimer, phaseStartTime, waveStartTime, s
 // buildCell: casa vazia clicada, à espera da escolha da torre na loja.
 var selectedUnit=null, placing=null, hoverCell=null, buildCell=null, lastMouseX=null, lastMouseY=null;
 var recentThemes=[];
+// mode: 'campanha' (20 ondas fixas, com vitória) ou 'semfim' (depois de vencer).
+// nextWave: a próxima onda, sorteada já na construção para a prévia mostrar
+// exatamente o que vem; currentWave: a onda em curso.
+var mode='campanha', nextWave=null, currentWave=null, seenTypes={};
+// Ficha de inimigo: um inimigo em campo, ou um tipo vindo da prévia.
+var selectedEnemy=null, inspectType=null;
 var relics={}, relicOffer=null;
 var idCounter=0;
 var BUILD_BASE=18;
+var LIVES_START=20;
 
 var goldVal=document.getElementById('goldVal'), livesVal=document.getElementById('livesVal'),
     waveVal=document.getElementById('waveVal'), bestVal=document.getElementById('bestVal'),
@@ -623,6 +673,10 @@ var goldVal=document.getElementById('goldVal'), livesVal=document.getElementById
     buildNoteEl=document.getElementById('buildNote'),
     relicModal=document.getElementById('relicModal'), relicCards=document.getElementById('relicCards'),
     relicStrip=document.getElementById('relicStrip'),
+    wavePreviewEl=document.getElementById('wavePreview'), selectedTitleEl=document.getElementById('selectedTitle'),
+    victoryModal=document.getElementById('victoryModal'), victoryStarsEl=document.getElementById('victoryStars'),
+    victoryLivesEl=document.getElementById('victoryLives'), victoryBestEl=document.getElementById('victoryBest'),
+    endlessBtn=document.getElementById('endlessBtn'), againBtn=document.getElementById('againBtn'),
     stageEl=document.getElementById('stage'), viewport=document.getElementById('viewport'),
     camHintEl=document.getElementById('camHint');
 
@@ -634,6 +688,13 @@ function loadBest(){
 }
 function saveBest(v){
   try{ localStorage.setItem('bastionline_best', String(v)); }catch(e){}
+}
+// Melhor campanha vencida, em estrelas (0 = nunca venceu).
+function loadStars(){
+  try{ return parseInt(localStorage.getItem('bastionline_campanha')||'0',10)||0; }catch(e){ return 0; }
+}
+function saveStars(v){
+  try{ localStorage.setItem('bastionline_campanha', String(v)); }catch(e){}
 }
 
 function log(msg, iconSrc){
@@ -661,10 +722,13 @@ function resetGame(){
   grid=[];
   for(var r=0;r<ROWS;r++){ var row=[]; for(var c=0;c<COLS;c++){ row.push(null); } grid.push(row); }
   units=[]; enemies=[]; minions=[]; fallen=[]; floatingTexts=[]; attackFX=[]; orders=[]; ruins=[];
-  gold=40; lives=20; wave=1; phase='build';
+  gold=40; lives=LIVES_START; wave=1; phase='build';
   buildTimer=BUILD_BASE+2; phaseStartTime=performance.now(); incomeTimer=0;
   selectedUnit=null; placing=null; hoverCell=null; buildCell=null;
+  selectedEnemy=null; inspectType=null;
   recentThemes=[];
+  mode='campanha'; seenTypes={}; currentWave=null; nextWave=generateWave(1);
+  victoryModal.hidden=true;
   relics={}; relicOffer=null; goldCarry=0; relicModal.hidden=true;
   refreshRelicStrip();
   best=loadBest();
@@ -1384,6 +1448,48 @@ function ganharOuro(v){
 var BOSS_ORDER=['warlord','boss','deathking'];
 
 // ---------------------------------------------------------------------------
+// Campanha
+//
+// Vinte ondas fixas, iguais em toda partida: a mesma receita e a mesma
+// composição, sorteada com semente própria por onda. Assim a derrota ensina
+// (dá para voltar sabendo o que vem) e a sorte pesa menos que o plano. Os
+// chefes vêm a cada cinco ondas acompanhados de tropa leve, para o chefe ser o
+// desafio: o Rei da Morte com orcs ressuscitava a tropa que derrubava torres, e
+// a matilha de lobos junto do primeiro chefe era um pico que nenhuma defesa
+// mista segurava (por isso ela estreia na 6). A onda 20 é o assalto final, com
+// o Senhor da Guerra e o Rei da Morte juntos. Ordem calibrada com
+// tests/simulador.mjs.
+// Depois da vitória o jogo pode seguir sem fim, com o sorteio de antes.
+// ---------------------------------------------------------------------------
+var CAMPAIGN_WAVES=20;
+var CAMPAIGN=[
+  {tema:'horda'}, {tema:'horda'}, {tema:'batedores'}, {tema:'horda'},
+  {tema:'horda', chefes:['warlord']},
+  {tema:'matilha'}, {tema:'acida'}, {tema:'aerea'}, {tema:'bruta'},
+  {tema:'batedores', chefes:['boss']},
+  {tema:'blindada'}, {tema:'pedra'}, {tema:'enxame'}, {tema:'ritual'},
+  {tema:'batedores', chefes:['deathking']},
+  {tema:'pantano'}, {tema:'blindada'}, {tema:'sombras'}, {tema:'acida'},
+  {tema:'horda', chefes:['warlord','deathking']}
+];
+
+/** Sorteio com semente (o mesmo do simulador), para as ondas da campanha. */
+function mulberry32(semente){
+  var s=semente>>>0;
+  return function(){
+    s=(s+0x6D2B79F5)>>>0;
+    var t=s;
+    t=Math.imul(t^(t>>>15), t|1);
+    t^=t+Math.imul(t^(t>>>7), t|61);
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+
+/** Estrelas da campanha vencida: todas as vidas, 12 ou mais, ou só vencer. */
+function campaignStars(v){ return v>=LIVES_START ? 3 : v>=12 ? 2 : 1; }
+function starsText(n){ return n>0 ? '★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n) : '—'; }
+
+// ---------------------------------------------------------------------------
 // Composição de ondas
 //
 // Cada tema é uma receita com pesos. O modelo anterior elegia um único tipo em
@@ -1430,29 +1536,44 @@ function pickTheme(w){
 }
 
 /** Sorteia um tipo respeitando os pesos da receita. */
-function pickWeighted(weights){
+function pickWeighted(weights, rnd){
   var total=0, k;
   for(k in weights) total+=weights[k];
-  var roll=Math.random()*total;
+  var roll=(rnd||Math.random)()*total;
   for(k in weights){ roll-=weights[k]; if(roll<=0) return k; }
   return Object.keys(weights)[0];
 }
 
+/**
+ * Monta a onda w: a fila de quem nasce e quando. Na campanha a receita e o
+ * sorteio são fixos por onda; no modo sem fim, como antes.
+ */
 function generateWave(w){
-  var isBoss=(w%5===0);
-  var theme=pickTheme(w);
-  recentThemes.push(theme.key);
-  while(recentThemes.length>2) recentThemes.shift();
+  var plano=(mode==='campanha') ? CAMPAIGN[w-1] : null;
+  var rnd=plano ? mulberry32(9137+w*7919) : Math.random;
+  var theme, chefes;
+  if(plano){
+    theme=WAVE_THEMES.filter(function(t){ return t.key===plano.tema; })[0];
+    chefes=plano.chefes||[];
+  } else {
+    theme=pickTheme(w);
+    recentThemes.push(theme.key);
+    while(recentThemes.length>2) recentThemes.shift();
+    chefes=(w%5===0) ? [BOSS_ORDER[(Math.floor(w/5)-1)%BOSS_ORDER.length]] : [];
+  }
 
   var count=Math.min(6+Math.floor(w*0.9), 30)+(theme.countBonus||0);
   var seq=[];
-  for(var i=0;i<count;i++) seq.push(pickWeighted(theme.weights));
-  for(var i=seq.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=seq[i]; seq[i]=seq[j]; seq[j]=tmp; }
+  for(var i=0;i<count;i++) seq.push(pickWeighted(theme.weights, rnd));
+  for(var i=seq.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var tmp=seq[i]; seq[i]=seq[j]; seq[j]=tmp; }
 
   var entries=[]; var t=0;
-  for(var i=0;i<seq.length;i++){ entries.push({type:seq[i], t:t}); t+=480+Math.random()*260; }
-  if(isBoss){ entries.push({type:BOSS_ORDER[(Math.floor(w/5)-1)%BOSS_ORDER.length], t:t+700}); }
-  return {entries:entries, theme:theme};
+  for(var i=0;i<seq.length;i++){ entries.push({type:seq[i], t:t}); t+=480+rnd()*260; }
+  // Dois chefes chegam com folga entre si, para o segundo não se esconder atrás do primeiro.
+  chefes.forEach(function(k, n){ entries.push({type:k, t:t+700+n*6000}); });
+  var final=!!plano && w===CAMPAIGN_WAVES;
+  var label=theme.label+(chefes.length ? ' e '+chefes.map(function(k){ return 'o '+TYPE_NAMES[k]; }).join(' e ') : '');
+  return {entries:entries, theme:theme, chefes:chefes, final:final, label:label};
 }
 
 /**
@@ -1461,6 +1582,7 @@ function generateWave(w){
  * portal.
  */
 function makeEnemy(type, x, y, path, wpIndex, traveled){
+  seenTypes[type]=true;
   var stats=scaledEnemy(type, wave);
   var base=ENEMY_BASE[type];
   return {
@@ -1502,14 +1624,35 @@ function spawnOne(type){
 function startWave(now){
   phase='wave';
   waveStartTime=now;
-  var gen=generateWave(wave);
+  var gen=nextWave || generateWave(wave);
+  nextWave=null; currentWave=gen;
   spawnQueue=gen.entries;
   spawnedIdx=0;
-  var chefe=gen.entries.filter(function(en){ return ENEMY_BASE[en.type].boss; })[0];
-  var label=gen.theme.label + (chefe ? ' e o '+TYPE_NAMES[chefe.type] : '');
   // Rosto da onda: o chefe, se houver; senão o tipo de maior peso no tema.
-  var weights=gen.theme.weights, rosto=chefe ? chefe.type : Object.keys(weights).sort(function(a,b){ return weights[b]-weights[a]; })[0];
-  log('Onda '+wave+' se aproxima — '+label+'.', enemyPortrait(rosto));
+  var weights=gen.theme.weights, rosto=gen.chefes.length ? gen.chefes[gen.chefes.length-1]
+    : Object.keys(weights).sort(function(a,b){ return weights[b]-weights[a]; })[0];
+  log((gen.final ? 'Onda final' : 'Onda '+wave)+' se aproxima — '+gen.label+'.', enemyPortrait(rosto));
+}
+
+/**
+ * Avisa na construção o que a próxima onda traz de novo: criatura que ainda
+ * não apareceu nesta partida e chefe. A prévia na barra mostra o resto.
+ */
+function announceNextWave(){
+  if(!nextWave) return;
+  var vistos={}, novos=[];
+  nextWave.entries.forEach(function(en){
+    if(vistos[en.type]) return;
+    vistos[en.type]=true;
+    if(!seenTypes[en.type] && !ENEMY_BASE[en.type].boss) novos.push(en.type);
+  });
+  if(novos.length){
+    log('Novo na próxima onda: '+novos.map(function(k){ return TYPE_NAMES[k]; }).join(', ')+
+        '. Toque no retrato, lá em cima, para ver a ficha.', enemyPortrait(novos[0]));
+  }
+  nextWave.chefes.forEach(function(k){
+    log((nextWave.final ? 'Onda final: ' : 'Chefe na próxima onda: ')+TYPE_NAMES[k]+'.', enemyPortrait(k));
+  });
 }
 function completeWave(now){
   // As torres sobreviventes são reparadas na pausa: a pressão dos atacantes
@@ -1528,9 +1671,38 @@ function completeWave(now){
   phase='build';
   buildTimer=Math.max(10, BUILD_BASE-Math.floor(wave/6));
   phaseStartTime=now;
+  currentWave=null;
 
+  if(mode==='campanha' && wave>CAMPAIGN_WAVES){ winCampaign(); return; }
+  nextWave=generateWave(wave);
+  announceNextWave();
   // Recompensa de chefe: a cada cinco ondas vencidas, escolha uma relíquia.
   if((wave-1)%5===0) offerRelic();
+}
+
+/** As 20 ondas caíram: estrelas pelas vidas que sobraram. */
+function winCampaign(){
+  phase='victory';
+  var estrelas=campaignStars(lives), recorde=loadStars();
+  if(estrelas>recorde){ recorde=estrelas; saveStars(recorde); }
+  victoryStarsEl.textContent=starsText(estrelas);
+  victoryStarsEl.setAttribute('aria-label', estrelas+' de 3 estrelas');
+  victoryLivesEl.textContent=lives+(lives===1 ? ' vida' : ' vidas');
+  victoryBestEl.textContent='Melhor campanha: '+starsText(recorde);
+  victoryModal.hidden=false;
+  placing=null; buildCell=null; updatePlacingUI();
+  selectedUnit=null; selectedEnemy=null; inspectType=null; refreshSelectedPanel();
+}
+
+/** Depois da vitória: segue no sorteio sem fim, a partir da onda 21. */
+function continueEndless(){
+  mode='semfim';
+  victoryModal.hidden=true;
+  phase='build';
+  phaseStartTime=performance.now();
+  nextWave=generateWave(wave);
+  announceNextWave();
+  offerRelic();   // a onda 20 foi de chefe
 }
 
 /**
@@ -1584,11 +1756,12 @@ function refreshRelicStrip(){
 }
 function showGameOver(){
   if(wave>best){ best=wave; saveBest(best); }
-  finalWaveEl.textContent='onda '+wave;
+  finalWaveEl.textContent='onda '+wave+(mode==='campanha' ? ' de '+CAMPAIGN_WAVES : '');
   modalBestEl.textContent='onda '+best;
   gameOverModal.hidden=false;
   relicOffer=null; relicModal.hidden=true;
   placing=null; buildCell=null; updatePlacingUI();
+  selectedEnemy=null; inspectType=null; refreshSelectedPanel();
 }
 
 function dist(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
@@ -2087,25 +2260,77 @@ function update(dt, now){
 function updateHUD(now){
   goldVal.textContent=gold;
   livesVal.textContent=Math.max(0,lives);
-  waveVal.textContent=wave;
-  bestVal.textContent=best>0?best:'—';
+  var campanha=(mode==='campanha');
+  var ondaVista=campanha ? Math.min(wave, CAMPAIGN_WAVES) : wave;
+  waveVal.textContent=campanha ? ondaVista+'/'+CAMPAIGN_WAVES : ondaVista;
+  var estrelas=loadStars();
+  bestVal.textContent=estrelas ? starsText(estrelas) : (best>0 ? best : '—');
 
   if(phase==='build'){
     var remaining=Math.max(0, buildTimer-(now-phaseStartTime)/1000);
-    phaseText.textContent='Construção — próxima onda em '+Math.ceil(remaining)+'s';
+    phaseText.textContent=(nextWave && nextWave.final ? 'Onda final' : 'Onda '+wave)+' em '+Math.ceil(remaining)+'s';
     phaseFill.style.width=(100-(remaining/buildTimer*100))+'%';
     sendWaveBtn.disabled=false; sendWaveBtn.textContent='Enviar onda ▸';
   } else if(phase==='wave'){
-    phaseText.textContent='Onda '+wave+' em curso — '+enemies.length+' inimigo(s)';
+    phaseText.textContent=(currentWave && currentWave.final ? 'Onda final' : 'Onda '+wave)+' — '+enemies.length+' em campo';
     phaseFill.style.width='100%';
     sendWaveBtn.disabled=true; sendWaveBtn.textContent='Onda em curso…';
+  } else if(phase==='victory'){
+    phaseText.textContent='Campanha vencida';
+    phaseFill.style.width='100%';
+    sendWaveBtn.disabled=true; sendWaveBtn.textContent='Vitória';
   } else {
     phaseText.textContent='Bastião perdido';
-    sendWaveBtn.disabled=true;
+    sendWaveBtn.disabled=true; sendWaveBtn.textContent='Enviar onda ▸';
   }
 
   updateShop();
+  refreshWavePreview();
   if(selectedUnit){ updateEvolveAfford(); }
+  if(selectedEnemy) refreshEnemyLive();
+}
+
+/**
+ * Prévia na barra de fase: retrato e quantidade de cada tipo. Na construção, a
+ * próxima onda inteira; durante a onda, quantos de cada ainda vão sair do
+ * portal. Refeita só quando muda.
+ */
+var previewKey='';
+function refreshWavePreview(){
+  var gen=null, desde=0;
+  if(phase==='build') gen=nextWave;
+  else if(phase==='wave'){ gen=currentWave; desde=spawnedIdx; }
+  var chave=gen ? phase+'|'+wave+'|'+desde : '';
+  if(chave===previewKey) return;
+  previewKey=chave;
+  wavePreviewEl.innerHTML='';
+  if(!gen) return;
+  var ordem=[], total={}, faltam={};
+  gen.entries.forEach(function(en, i){
+    if(!(en.type in total)){ total[en.type]=0; faltam[en.type]=0; ordem.push(en.type); }
+    total[en.type]++;
+    if(i>=desde) faltam[en.type]++;
+  });
+  // Os comuns do mais numeroso ao menos; os chefes por último.
+  ordem.sort(function(a,b){
+    var ba=ENEMY_BASE[a].boss?1:0, bb=ENEMY_BASE[b].boss?1:0;
+    return ba-bb || total[b]-total[a];
+  });
+  var rotulo=document.createElement('span');
+  rotulo.className='wp-label';
+  rotulo.innerHTML=(gen.final ? '<b>Final:</b> ' : phase==='build' ? 'Próxima: ' : 'Faltam: ')+gen.theme.label;
+  wavePreviewEl.appendChild(rotulo);
+  ordem.forEach(function(type){
+    var b=ENEMY_BASE[type], n=(phase==='build') ? total[type] : faltam[type];
+    var btn=document.createElement('button');
+    btn.className='wp-chip'+(b.boss ? ' is-boss' : '')+(n===0 ? ' is-done' : '');
+    btn.title=TYPE_NAMES[type]+' — '+enemyTraits(type).map(function(t){ return t.tag; }).join(', ');
+    btn.setAttribute('aria-label', TYPE_NAMES[type]+', '+n+': abrir ficha');
+    btn.innerHTML='<img src="'+enemyPortrait(type)+'" alt="">'+(b.boss ? 'chefe' : '×'+n)+
+      (!seenTypes[type] ? '<span class="wp-new">novo</span>' : '');
+    btn.addEventListener('click', function(){ inspectEnemyType(type); });
+    wavePreviewEl.appendChild(btn);
+  });
 }
 
 // Loja do Mestre de Obras. Refeita a cada quadro porque o ouro entra o tempo
@@ -2198,6 +2423,9 @@ function updateEvolveAfford(){
 }
 
 function refreshSelectedPanel(){
+  var ficha=!!(selectedEnemy || inspectType);
+  selectedTitleEl.textContent=ficha ? 'Inimigo' : 'Seleção';
+  if(ficha){ selectedPanel.hidden=false; refreshEnemyPanel(); return; }
   if(!selectedUnit){ selectedPanel.hidden=true; return; }
   selectedPanel.hidden=false;
   var u=selectedUnit;
@@ -2227,8 +2455,8 @@ function refreshSelectedPanel(){
     '<div class="sel-row"><span>Abates</span><b>'+killsLine+'</b></div>'+
     '<div class="sel-row"><span>Vida</span><b>'+Math.max(0,Math.round(u.hp))+'/'+u.maxHp+'</b></div>'+
     '<div class="sel-row"><span>Alvo</span><b>'+TARGET_LABEL[u.targets]+'</b></div>'+
-    '<div class="sel-row"><span>Dano</span><b>'+u.dmg+'</b></div>'+
-    '<div class="sel-row"><span>Alcance</span><b>'+Math.round(u.range)+'</b></div>'+
+    '<div class="sel-row"><span>Dano</span><b>'+u.dmg+(UNIT_BASE[u.type].dmgType==='magico' ? ' mágico' : '')+'</b></div>'+
+    '<div class="sel-row"><span>Alcance</span><b>'+casas(u.range)+' casas</b></div>'+
     '<div class="sel-row"><span>Ataques/s</span><b>'+u.atkSpd+'</b></div>'+
     (u.burn ? '<div class="sel-row"><span>Queimadura</span><b>'+u.burn.dps+'/s · '+u.burn.dur+'s</b></div>' : '')+
     (u.poison ? '<div class="sel-row"><span>Veneno</span><b>'+u.poison.dps+'/s · '+u.poison.dur+'s</b></div>' : '')+
@@ -2245,6 +2473,125 @@ function refreshSelectedPanel(){
   refreshEvolveButtons();
 }
 
+// ---------------------------------------------------------------------------
+// Ficha do inimigo
+//
+// Tudo o que a criatura faz, dito com os números do jogo: a ficha lê os mesmos
+// dados que as regras (ENEMY_BASE, scaledEnemy, MAGIC_ARMOR...), então não
+// desatualiza quando o equilíbrio muda. Habilidade nova em ENEMY_BASE precisa
+// de uma linha em enemyTraits(), e o teste de equilíbrio cobra isso.
+// ---------------------------------------------------------------------------
+var STATUS_NAMES={slow:'lentidão', burn:'fogo', poison:'veneno', stun:'atordoamento', bleed:'sangramento'};
+function casas(px){ return String(Math.round(px/CELL*10)/10).replace('.', ','); }
+function listaNomes(nomes){
+  return nomes.length>1 ? nomes.slice(0,-1).join(', ')+' e '+nomes[nomes.length-1] : nomes.join('');
+}
+function torresOnde(teste){
+  return listaNomes(SHOP_ORDER.filter(function(k){ return teste(UNIT_BASE[k]); })
+    .map(function(k){ return UNIT_BASE[k].name; }));
+}
+
+/** Habilidades do tipo, cada uma com um selo curto e a explicação. */
+function enemyTraits(type){
+  var b=ENEMY_BASE[type], t=[];
+  if(b.boss) t.push({tag:'chefe', txt:'Chefe: se chegar ao bastião, tira '+b.leak+' vidas.'});
+  if(b.flying) t.push({tag:'voa', txt:'Voa reto do portal ao bastião, numa coluna qualquer: o labirinto não o atrasa. '+
+    torresOnde(function(u){ return u.targets==='ground'; })+' não o alcançam.'});
+  if(b.armor) t.push({tag:'armadura '+b.armor, txt:'Cada golpe físico perde '+b.armor+' de dano; o mágico perde '+
+    String(b.armor*MAGIC_ARMOR).replace('.', ',')+'. Nenhum golpe cai abaixo de '+Math.round(ARMOR_FLOOR*100)+'% do original.'});
+  if(b.attacker) t.push({tag:'ataca torres', txt:'Para a marcha para bater na torre encostada na trilha ('+b.attacker.dmg+
+    ' de dano, '+String(b.attacker.atkSpd).replace('.', ',')+' golpe/s). A torre derrubada vira ruína e volta no fim da onda.'});
+  if(b.splitInto) t.push({tag:'divide-se', txt:'Ao cair, se divide em '+b.splitInto.count+' filhotes ('+
+    TYPE_NAMES[b.splitInto.type]+'), que seguem de onde ela parou.'});
+  if(b.regen) t.push({tag:'regenera', txt:'Recupera '+b.regen.rate+' de vida por segundo depois de '+
+    String(b.regen.delay).replace('.', ',')+' s sem levar golpe. Fogo e veneno impedem.'});
+  if(b.immune) t.push({tag:'imune a '+listaNomes(b.immune.map(function(k){ return STATUS_NAMES[k]||k; })),
+    txt:'Não sofre '+listaNomes(b.immune.map(function(k){ return STATUS_NAMES[k]||k; }))+'.'});
+  if(b.aura) t.push({tag:'maldição', txt:'Torres a até '+casas(b.aura.range)+' casas dele atacam '+
+    Math.round(b.aura.atkSlow*100)+'% mais devagar.'});
+  if(b.cloak) t.push({tag:'oculto', txt:'Some por '+String(b.cloak.hidden).replace('.', ',')+' s a cada '+
+    String(b.cloak.hidden+b.cloak.shown).replace('.', ',')+' s. Oculto, nenhuma torre mira nele: só a Armadilha, que dispara por contato, acerta.'});
+  if(b.spawns) t.push({tag:'convoca', txt:'Convoca '+TYPE_NAMES[b.spawns.type]+' ('+b.spawns.count+' por vez) a cada '+
+    b.spawns.interval+' s, até '+b.spawns.max+' no total.'});
+  if(b.rally) t.push({tag:'grito de guerra', txt:'Inimigos a até '+casas(b.rally.range)+' casas dele andam '+
+    Math.round((b.rally.speed-1)*100)+'% mais rápido.'});
+  if(b.reroute) t.push({tag:'troca de coluna', txt:'A cada '+b.reroute+' s de voo muda de coluna: as torres de um lado só não bastam.'});
+  if(b.raise) t.push({tag:'ressuscita', txt:'A cada '+b.raise.cooldown+' s ergue um inimigo que caiu a até '+casas(b.raise.range)+
+    ' casas, com '+Math.round(b.raise.fraction*100)+'% da vida.'});
+  if(b.speed>=76) t.push({tag:'rápido', txt:'Anda '+casas(b.speed)+' casas por segundo.'});
+  return t;
+}
+
+/** O que funciona contra ele: até duas dicas, da mais importante para a menor. */
+function enemyCounters(type){
+  var b=ENEMY_BASE[type], d=[];
+  if(b.cloak) d.push('Armadilha na trilha e torres de cadência alta');
+  if(b.flying) d.push(torresOnde(function(u){ return u.targets==='both'; })+', que alcançam o ar');
+  if(b.armor>=4) d.push('dano mágico ('+torresOnde(function(u){ return u.dmgType==='magico'; })+') ou golpes fortes');
+  if(b.splitInto) d.push('dano em área (Mago, Bobina) para os filhotes');
+  if(b.regen) d.push('fogo ou veneno, e não deixá-lo passar ferido');
+  if(b.attacker) d.push('Milícia e Druida na linha de frente; torres frágeis longe da trilha');
+  if(b.aura) d.push('alcance longo, para derrubá-lo antes que chegue perto');
+  if(b.speed>=76) d.push('Gélida e trilha comprida');
+  return d.slice(0,2);
+}
+
+/** Abre a ficha de um tipo (vinda da prévia), com os números da onda que vem. */
+function inspectEnemyType(type){
+  selectedUnit=null; selectedEnemy=null; buildCell=null;
+  inspectType=(inspectType===type) ? null : type;
+  refreshSelectedPanel();
+}
+function selectEnemy(e){
+  selectedUnit=null; inspectType=null;
+  selectedEnemy=(selectedEnemy===e) ? null : e;
+  refreshSelectedPanel();
+}
+
+/** O inimigo mais perto do ponto lógico, se o clique caiu nele. Quem voa é desenhado acima do chão. */
+function enemyAt(x, y){
+  var melhor=null, md=Infinity;
+  for(var i=0;i<enemies.length;i++){
+    var e=enemies[i], raio=Math.max(e.r+6, 18);
+    var d=Math.hypot(x-e.x, y-e.y);
+    if(e.flying) d=Math.min(d, Math.hypot(x-e.x, y-(e.y-CELL*0.9)));
+    if(d<=raio && d<md){ md=d; melhor=e; }
+  }
+  return melhor;
+}
+
+var enemyPanelKey='';
+function refreshEnemyPanel(){
+  var e=selectedEnemy, type=e ? e.type : inspectType, b=ENEMY_BASE[type];
+  var st=scaledEnemy(type, phase==='victory' ? wave-1 : wave);
+  var agora=performance.now();
+  var armadura=e ? effectiveArmor(e, agora) : b.armor;
+  enemyPanelKey=e ? Math.round(e.hp)+'|'+armadura : '';
+  sellBtn.hidden=true;
+  evolveButtonsEl.innerHTML='';
+  var traits=enemyTraits(type), dicas=enemyCounters(type);
+  selectedBody.innerHTML=
+    '<img class="unit-portrait" src="'+enemyPortrait(type)+'" alt="">'+
+    '<div class="sel-row"><span>'+TYPE_NAMES[type]+'</span><b>'+(e ? 'em campo' : 'onda '+wave)+'</b></div>'+
+    '<div class="sel-row"><span>Vida</span><b>'+(e ? Math.max(0,Math.round(e.hp))+'/'+e.maxHp : st.maxHp)+'</b></div>'+
+    '<div class="sel-row"><span>Armadura</span><b>'+(armadura!==b.armor ? armadura+' (quebrada; era '+b.armor+')' : b.armor)+'</b></div>'+
+    '<div class="sel-row"><span>Velocidade</span><b>'+casas(b.speed)+' casas/s</b></div>'+
+    '<div class="sel-row"><span>Ouro ao cair</span><b>'+st.bounty+'</b></div>'+
+    '<div class="sel-row"><span>Vidas se passar</span><b>'+b.leak+'</b></div>'+
+    (traits.length ? '<div class="enemy-tags">'+traits.map(function(t){
+      return '<span class="enemy-tag'+(t.tag==='chefe' ? ' is-boss' : '')+'">'+t.tag+'</span>'; }).join('')+'</div>'+
+      '<ul class="enemy-traits">'+traits.map(function(t){ return '<li>'+t.txt+'</li>'; }).join('')+'</ul>'
+      : '<p class="enemy-counter">Sem habilidades: só vida e passo.</p>')+
+    (dicas.length ? '<p class="enemy-counter"><b>Contra ele:</b> '+dicas.join('; ')+'.</p>' : '');
+}
+
+/** Vida e armadura do inimigo selecionado mudam a toda hora; a ficha acompanha. */
+function refreshEnemyLive(){
+  if(enemies.indexOf(selectedEnemy)<0){ selectedEnemy=null; refreshSelectedPanel(); return; }
+  var e=selectedEnemy, chave=Math.round(e.hp)+'|'+effectiveArmor(e, performance.now());
+  if(chave!==enemyPanelKey) refreshEnemyPanel();
+}
+
 function updatePlacingUI(){
   document.querySelectorAll('.unit-card').forEach(function(btn){
     btn.classList.toggle('active', placing===btn.getAttribute('data-unit'));
@@ -2253,6 +2600,7 @@ function updatePlacingUI(){
 }
 
 function handleUnitClick(u){
+  selectedEnemy=null; inspectType=null;
   selectedUnit = (selectedUnit===u) ? null : u;
   refreshSelectedPanel();
 }
@@ -2263,14 +2611,14 @@ function handleUnitClick(u){
  */
 var SHOP_ORDER=['militia','archer','mage','frost','lightning','trap','necro','nature'];
 function chooseTower(type){
-  if(phase==='over') return;
+  if(phase==='over' || phase==='victory') return;
   if(buildCell){
     if(orderBuild(buildCell.row, buildCell.col, type)) buildCell=null;
     return;
   }
   if(placing!==type && gold<UNIT_BASE[type].cost){ log('Ouro insuficiente para a '+UNIT_BASE[type].name+'.'); return; }
   placing=(placing===type) ? null : type;
-  selectedUnit=null; refreshSelectedPanel();
+  selectedUnit=null; selectedEnemy=null; inspectType=null; refreshSelectedPanel();
   updatePlacingUI();
 }
 
@@ -2297,7 +2645,7 @@ viewport.addEventListener('pointerdown', function(e){ updatePointer(e.clientX,e.
 viewport.addEventListener('pointerleave', function(){ hoverCell=null; lastMouseX=lastMouseY=null; });
 viewport.addEventListener('contextmenu', function(e){ e.preventDefault(); clearChoice(); });
 viewport.addEventListener('click', function(e){
-  if(phase==='over') return;
+  if(phase==='over' || phase==='victory') return;
   updatePointer(e.clientX, e.clientY);
   if(lastMouseX===null || !hoverCell) return;
   var row=hoverCell.row, col=hoverCell.col;
@@ -2305,22 +2653,25 @@ viewport.addEventListener('click', function(e){
   if(placing){ orderBuild(row,col,placing); return; }
   // O próprio Mestre de Obras: ficha e vocações.
   if(Math.hypot(lastMouseX-builder.x, lastMouseY-builder.y)<=20){
-    buildCell=null;
+    buildCell=null; selectedEnemy=null; inspectType=null;
     selectedUnit=(selectedUnit===builder) ? null : builder;
     refreshSelectedPanel();
     return;
   }
+  // Um inimigo: a ficha dele. Ninguém constrói em cima de inimigo mesmo.
+  var alvo=enemyAt(lastMouseX, lastMouseY);
+  if(alvo){ buildCell=null; selectEnemy(alvo); return; }
   var occ=(row>0 && row<ROWS-1) ? grid[row][col] : null;
   if(occ && occ.ruin){ buildCell=null; log(occ.name+' está em ruínas: volta no fim da onda.'); return; }
   if(occ){ buildCell=null; handleUnitClick(occ); return; }
-  selectedUnit=null; refreshSelectedPanel();
+  selectedUnit=null; selectedEnemy=null; inspectType=null; refreshSelectedPanel();
   // Casa vazia: marca para construir; clicar de novo desmarca.
   var mesma=buildCell && buildCell.row===row && buildCell.col===col;
   buildCell=(row>0 && row<ROWS-1 && !mesma) ? {row:row,col:col} : null;
 });
 var BUILDER_KEY={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
 window.addEventListener('keydown', function(e){
-  if(e.key==='Escape'){ clearChoice(); selectedUnit=null; refreshSelectedPanel(); }
+  if(e.key==='Escape'){ clearChoice(); selectedUnit=null; selectedEnemy=null; inspectType=null; refreshSelectedPanel(); }
   // 1 a 8: as torres, na ordem da loja.
   if(e.key>='1' && e.key<='8' && !e.ctrlKey && !e.metaKey && !e.altKey){
     chooseTower(SHOP_ORDER[Number(e.key)-1]);
@@ -2338,7 +2689,7 @@ window.addEventListener('blur', function(){
   builderKeys.up=builderKeys.down=builderKeys.left=builderKeys.right=false;
 });
 
-popupClose.addEventListener('click', function(){ selectedUnit=null; refreshSelectedPanel(); });
+popupClose.addEventListener('click', function(){ selectedUnit=null; selectedEnemy=null; inspectType=null; refreshSelectedPanel(); });
 
 document.querySelectorAll('.unit-card').forEach(function(btn){
   btn.addEventListener('click', function(){ chooseTower(btn.getAttribute('data-unit')); });
@@ -2363,6 +2714,8 @@ sendWaveBtn.addEventListener('click', function(){
 });
 
 restartBtn.addEventListener('click', function(){ resetGame(); });
+againBtn.addEventListener('click', function(){ resetGame(); });
+endlessBtn.addEventListener('click', continueEndless);
 
 // ---------------------------------------------------------------------------
 // Ponte para renderers externos (ver js/render3d.js).
@@ -2382,7 +2735,7 @@ function readState(){
     units:units, enemies:enemies, builder:builder,
     attackFX:attackFX, floatingTexts:floatingTexts, grid:grid,
     minions:minions,
-    placing:placing, hoverCell:hoverCell, selectedUnit:selectedUnit,
+    placing:placing, hoverCell:hoverCell, selectedUnit:selectedUnit, selectedEnemy:selectedEnemy,
     phase:phase, wave:wave, lives:lives, gold:gold,
     // Obras na fila (canteiros) e a casa marcada para construir.
     orders:orders, buildCell:buildCell,
@@ -2452,11 +2805,14 @@ if(typeof window.__BASTION_TESTE__==='function'){
     evolveUnit:evolveUnit, takeRelic:takeRelic, removeUnit:removeUnit, startWave:startWave,
     buildProblem:buildProblem, routePoints:routePoints, getBaseStats:getBaseStats, hitEnemy:hitEnemy, destroyUnit:destroyUnit,
     evolutionCost:evolutionCost, scaledEnemy:scaledEnemy, generateWave:generateWave,
+    enemyTraits:enemyTraits, enemyCounters:enemyCounters, continueEndless:continueEndless,
+    CAMPAIGN_WAVES:CAMPAIGN_WAVES, CAMPAIGN:CAMPAIGN,
     UNIT_BASE:UNIT_BASE, ENEMY_BASE:ENEMY_BASE, BRANCHES:BRANCHES, TOWER_LEVELS:TOWER_LEVELS,
     COLS:COLS, ROWS:ROWS, CELL:CELL, PORTAL_COL:PORTAL_COL,
     estado:function(){
       return {units:units, ruins:ruins, enemies:enemies, orders:orders, grid:grid, builder:builder,
               gold:gold, lives:lives, wave:wave, phase:phase, relicOffer:relicOffer, relics:relics,
+              mode:mode, nextWave:nextWave, currentWave:currentWave,
               faltamNascer:(phase==='wave' && spawnQueue) ? spawnQueue.length-spawnedIdx : 0};
     },
     darOuro:function(v){ gold+=v; },
@@ -2471,7 +2827,7 @@ window.addEventListener('resize', function(){
 var last=performance.now();
 function frame(ts){
   var dt=Math.min(0.05,(ts-last)/1000); last=ts;
-  if(phase!=='over'){ update(dt, ts); } else { updateHUD(ts); }
+  if(phase==='build' || phase==='wave'){ update(dt, ts); } else { updateHUD(ts); }
   draw();
   requestAnimationFrame(frame);
 }
@@ -2493,7 +2849,7 @@ requestAnimationFrame(frame);
   var pixel=/[?&]visual=pixel(&|$)/.test(location.search);
   var s=document.createElement('script');
   s.type='module';
-  s.src=pixel ? 'js/render2d/index.js?v=pixel-2' : 'js/render3d/index.js?v=siege-art-7';
+  s.src=pixel ? 'js/render2d/index.js?v=pixel-3' : 'js/render3d/index.js?v=siege-art-8';
   document.body.appendChild(s);
   if(pixel){ var m=document.getElementById('bootMsg'); if(m) m.textContent='Carregando o visual pixel…'; }
 })();

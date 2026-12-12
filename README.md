@@ -16,6 +16,9 @@ Jogue abrindo `index.html` — é um único arquivo estático, sem build.
 | **Fila de obras** | `orderBuild`, `cancelOrder` | O pedido cobra o ouro na hora e reserva a casa; o Mestre de Obras atende em ordem de chegada. Cancelar devolve tudo. O canteiro aparece como a torre translúcida, mais firme conforme a obra avança. |
 | **Criaturas** | `ENEMY_BASE` | Cada uma carrega uma função estratégica (GDD §18), declarada como dado e não como código especial: `flying`, `attacker`, `splitInto`, `regen`, `immune`, `aura`. Tipo novo precisa de modelo em `ENEMY_BUILDERS` (`js/render3d/actors.js`), senão aparece como goblin. |
 | **Composição de ondas** | `WAVE_THEMES` | Receitas com pesos e onda mínima, em vez de um tipo em destaque mais goblins. É o que permite expressar "incursão aérea" ou "coluna blindada". |
+| **Campanha** | `CAMPAIGN`, `generateWave`, `winCampaign` | 20 ondas fixas, iguais em toda partida: a receita de cada onda está em `CAMPAIGN` e a composição sai de um sorteio com semente própria por onda. Chefes nas ondas 5, 10 e 15, e a 20 é o assalto final com dois chefes. Vencer a 20 abre a tela de vitória, com estrelas pelas vidas (3 com todas, 2 com 12 ou mais, 1 com menos) e recorde em `localStorage` (`bastionline_campanha`). Dali dá para seguir no modo sem fim, com o sorteio antigo, a partir da onda 21. |
+| **Prévia da onda** | `nextWave`, `refreshWavePreview` | A próxima onda é montada já na construção, e a barra de fase mostra retrato e quantidade de cada tipo, com o chefe destacado e o selo "novo" na estreia de cada criatura. Durante a onda, a barra mostra quantos de cada ainda vão sair do portal. Estreia e chefe também aparecem em aviso. |
+| **Ficha do inimigo** | `enemyTraits`, `enemyCounters`, `refreshEnemyPanel` | Clicar num retrato da prévia ou num inimigo no tabuleiro abre a ficha: vida (ao vivo, se estiver em campo), armadura, velocidade, ouro, vidas que tira, cada habilidade explicada com os números do jogo e o que funciona contra ele. A ficha lê os mesmos dados das regras. Habilidade nova em `ENEMY_BASE` precisa de uma linha em `enemyTraits()`, e o teste falha sem ela. |
 
 ### Torres
 
@@ -146,14 +149,31 @@ razoavel 1 2` mostra onda a onda. `BASTION_HTML` aponta para uma cópia
 modificada do jogo, para testar um ajuste antes de aplicá-lo.
 
 `node tests/equilibrio.test.mjs` transforma isso em meta: não construir nada
-perde até a onda 3, a estratégia razoável vence as 20 ondas em todas as
-sementes e perde no máximo 5 vidas na onda 5, e o labirinto rende bem mais
-vidas que o corredor e que só arqueiras. O mesmo teste cobre as regras de fila,
-rota, ruína, derrota e invocação.
+perde até a onda 3, a estratégia razoável vence a campanha em todas as sementes
+e perde no máximo 5 vidas na onda 5, o labirinto rende bem mais vidas que o
+corredor, e misturar torres não rende menos que usar só arqueiras. O mesmo teste
+cobre as regras de fila, rota, ruína, derrota e invocação, a campanha fixa (a
+mesma em qualquer semente), a prévia fiel (nasce o que foi anunciado), a vitória
+com o modo sem fim e a ficha de todo inimigo.
 
-Achado do simulador: num tabuleiro de 7 colunas, com o alcance atual das
-torres, o corredor chega perto do labirinto. Hoje o labirinto compensa com
-folga, mas essa margem depende do alcance e do tamanho do tabuleiro.
+A ordem dos temas da campanha foi escolhida com o simulador. Os chefes vêm com
+tropa leve: o Rei da Morte com orcs ressuscitava a tropa que derrubava torres e
+nenhuma estratégia passava da onda 15, e os lobos junto do primeiro chefe eram
+um pico que nenhuma defesa mista segurava. Hoje a estratégia razoável vence com
+as 20 vidas, mas com torres caindo em várias ondas, e o corredor cai na 16.
+
+Achados do simulador:
+
+- Num tabuleiro de 7 colunas, com o alcance atual das torres, o corredor chega
+  perto do labirinto. O labirinto compensa com folga, mas essa margem depende do
+  alcance e do tamanho do tabuleiro.
+- Na campanha fixa, só arqueiras empata com a mistura de torres. A culpa é do
+  ramo Franco-atiradora: no nível 5 ela já dá 16 de dano, com alcance 185 e 30%
+  de perfuração de armadura, e cobre as ondas blindadas que deveriam pedir dano
+  mágico. Por ouro, a Arqueira base também é a torre mais eficiente (6 × 1,15 / 14
+  ≈ 0,49 de dano por segundo por ouro, contra 0,27 do Mago). O sorteio antigo
+  escondia isso. Os ajustes testados no preço e no alcance dela davam resultados
+  instáveis; a correção cabe na revisão dos níveis.
 
 ## Como o jogo é desenhado
 

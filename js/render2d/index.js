@@ -7,8 +7,8 @@
 // A arte é desenhada numa tela nativa de 32 px por casa e ampliada por um
 // fator inteiro, sem suavização: todo pixel da arte vira um quadrado igual.
 
-import { carregarAtlas, desenharQuadro, folhaTingida } from './atlas.js?v=pixel-2';
-import { montarCenario } from './cenario.js?v=pixel-2';
+import { carregarAtlas, desenharQuadro, folhaTingida } from './atlas.js?v=pixel-3';
+import { montarCenario } from './cenario.js?v=pixel-3';
 
 const L = 32;                       // pixels nativos por casa
 const VOO = 1.15;                   // altura de voo, em casas (a mesma do 3D)
@@ -359,6 +359,13 @@ function createRenderer2D(atlas) {
       g.fillRect(x, y, 1, L); g.fillRect(x + L - 1, y, 1, L);
       const base = game.UNIT_BASE[s.placing];
       if (livre && base) alcance(x + L / 2, y + L / 2, base.range * k);
+    }
+    // Inimigo com a ficha aberta: elipse vermelha sob os pés.
+    const alvo = s.selectedEnemy;
+    if (alvo) {
+      const grande = alvo.boss ? 2 : 1;
+      g.fillStyle = '#e0604f';
+      elipsePixel(g, px(alvo.x), py(alvo.y) + 1, 9 * grande, 4 * grande);
     }
     const sel = s.selectedUnit;
     if (!sel) return;

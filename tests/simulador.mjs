@@ -182,7 +182,9 @@ export function jogar(nome, semente, ondas = 20) {
   novaOnda(1);
   const vistos = new Set();
   let t = 0;
-  while (api.st().phase !== 'over' && api.st().wave <= ondas && t < 3600) {
+  // Para na derrota, na vitória da campanha ou ao passar de `ondas`.
+  const jogando = () => { const f = api.st().phase; return f !== 'over' && f !== 'victory'; };
+  while (jogando() && api.st().wave <= ondas && t < 3600) {
     agir();
     const antes = api.st();
     const vivos = antes.enemies.slice();
@@ -207,7 +209,7 @@ export function jogar(nome, semente, ondas = 20) {
       atual.hp += en.maxHp;
       atual.tipos[en.type] = (atual.tipos[en.type] || 0) + 1;
     }
-    if (st.wave !== ondaAntes || st.phase === 'over') {
+    if (st.wave !== ondaAntes || st.phase === 'over' || st.phase === 'victory') {
       atual.vidas = st.lives;
       atual.torres = st.units.length;
       atual.nivel = +(st.units.reduce((s, u) => s + u.level, 0) / Math.max(1, st.units.length)).toFixed(1);
@@ -217,7 +219,8 @@ export function jogar(nome, semente, ondas = 20) {
     }
   }
   const st = api.st();
-  return { nome, semente, venceu: st.phase !== 'over' && st.wave > ondas, onda: st.wave, vidas: st.lives, ondas: registro };
+  return { nome, semente, venceu: st.phase === 'victory' || (st.phase !== 'over' && st.wave > ondas),
+    fase: st.phase, onda: st.wave, vidas: st.lives, ondas: registro };
 }
 
 // ---------------------------------------------------------------------------

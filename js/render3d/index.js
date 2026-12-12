@@ -15,7 +15,7 @@ import {
 import { disposeTower, towerModelCache } from './towerModels.js?v=siege-art-6';
 import { createEffects } from './fx.js?v=siege-art-6';
 import { createOverlay } from './overlay.js';
-import { createGroundMarks } from './marcas.js?v=marcas-1';
+import { createGroundMarks } from './marcas.js?v=marcas-2';
 import { createPostFX } from './postfx.js?v=siege-art-6';
 import {
   preloadCharacters, castKeys, createCharacter, characterReady, ENEMY_CAST, MINION_CAST, builderCast
