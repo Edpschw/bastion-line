@@ -2137,7 +2137,9 @@ function attachRenderer(r){
   viewport.classList.add('is-3d');
   stageEl.classList.add('is-3d');
   // A dica aparece um instante e some: arrasto e Home não se descobrem sozinhos,
-  // mas também não precisam ficar ocupando a tela a partida inteira.
+  // mas também não precisam ficar ocupando a tela a partida inteira. Um
+  // renderer sem câmera livre (o pixel) traz a dica dele.
+  if(r.hint) camHintEl.textContent=r.hint;
   camHintEl.hidden=false;
   requestAnimationFrame(function(){ camHintEl.classList.add('show'); });
   setTimeout(function(){
@@ -2182,5 +2184,16 @@ requestAnimationFrame(frame);
   Renderer 3D (three.js). Carregado como módulo, ou seja, depois do núcleo do
   jogo acima: ele se anexa sozinho via window.BastionLine.attachRenderer().
   Sem WebGL, o próprio módulo avisa na tela (#bootMsg) que o jogo não pode rodar.
+  Com ?visual=pixel no endereço entra no lugar o protótipo em pixel art
+  (js/render2d/), que se anexa do mesmo jeito.
 -->
-<script type="module" src="js/render3d/index.js?v=siege-art-6"></script>
+<script>
+(function(){
+  var pixel=/[?&]visual=pixel(&|$)/.test(location.search);
+  var s=document.createElement('script');
+  s.type='module';
+  s.src=pixel ? 'js/render2d/index.js?v=pixel-1' : 'js/render3d/index.js?v=siege-art-6';
+  document.body.appendChild(s);
+  if(pixel){ var m=document.getElementById('bootMsg'); if(m) m.textContent='Carregando o visual pixel…'; }
+})();
+</script>

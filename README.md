@@ -122,8 +122,10 @@ num fantasma que nunca morre.
 
 ## Como o jogo é desenhado
 
-O jogo é **só 3D**: WebGL via three.js, em `js/render3d/`. Sem módulos ES ou
-WebGL, o tabuleiro dá lugar a um aviso explicando o que falta.
+O jogo é **3D**: WebGL via three.js, em `js/render3d/`. Sem módulos ES ou
+WebGL, o tabuleiro dá lugar a um aviso explicando o que falta. Com
+`?visual=pixel` no endereço entra no lugar um protótipo em pixel art (ver
+[Visual pixel](#visual-pixel-protótipo)), com a mesma interface de renderer.
 
 O **núcleo do jogo vive em `index.html`** e roda inteiramente em coordenadas
 lógicas 2D (pixels, tabuleiro de 378×756). Ele não sabe que existe 3D: expõe
@@ -213,6 +215,48 @@ A cena mede o tempo médio de frame e desce de degrau sozinha quando o aparelho
 não sustenta ~18 fps: primeiro reduz resolução e mapa de sombra, depois desliga
 as sombras. Só desce, nunca sobe — voltar atrás causaria oscilação visível.
 
+### Visual pixel (protótipo)
+
+Com `?visual=pixel` no endereço (por exemplo `http://localhost:8749/?visual=pixel`),
+o `index.html` carrega `js/render2d/` no lugar do 3D. É um protótipo para avaliar
+um visual de RPG em pixel art visto de cima, com arte própria: não copia sprites,
+mapa nem identidade de nenhum jogo. A regra é a mesma do 3D: o renderer 2D tem a
+interface dele (`mount`, `render`, `resize`, `screenToLogical`, `dispose`) e só
+lê `readState()`.
+
+Os sprites saem dos próprios modelos 3D, pelo pipeline de `tools/pixel/`:
+
+1. `receitas.js` lista o que assar: personagem (animações em 4 direções), GLB de
+   torre, peça de natureza ou montagem feita de caixas (muralha, portão, portal).
+2. `estudio.js` renderiza cada quadro com uma câmera ortográfica de cima e um
+   cisalhamento na projeção: a altura sobe na tela, e o chão de torres e
+   cenário não distorce. A luz é toon de três tons, a renderização é a 6× a
+   resolução final, e cada pixel final é o voto de maioria dos subpixels já
+   reduzidos à paleta fixa de `paleta.js` (72 cores em rampas OKLCH). Uma
+   passada de profundidade escurece a borda de trás onde uma parte passa na
+   frente de outra, e um contorno escuro fecha a silhueta. As torres saem
+   giradas 45°, para mostrarem duas faces em vez de uma fachada chapada.
+3. `chao.js` desenha os ladrilhos de 32 px direto na paleta: textura fotográfica
+   reduzida a 32 px vira ruído.
+4. `node tools/pixel/exportar.mjs` abre `tools/pixel/bake.html` num Chrome sem
+   janela (precisa do Google Chrome instalado) e grava os PNG e o `atlas.json`
+   em `sprites/pixel/`, com o hash de cada folha. O renderer põe o hash na URL,
+   então não há versão de sprite para subir à mão. `--previa DIR` grava também
+   pranchas ampliadas 4× para conferir. Para só olhar, sirva por HTTP e abra
+   `tools/pixel/bake.html?zoom=3` (`&so=chave1,chave2` filtra as receitas).
+
+O renderer desenha numa tela de 32 px por casa e amplia por um fator inteiro,
+sem suavização. Quando o inteiro desperdiçaria espaço demais, usa um
+fracionário: em tela de alta densidade, direto (cada pixel da arte varia no
+máximo 1 pixel físico); em tela comum, amplia por inteiro e reduz com filtro,
+para todos os pixels terem o mesmo tamanho.
+
+O que o protótipo ainda não tem: só o Goblin, o Peão e as 8 torres de nível 1
+têm sprite. Os outros inimigos usam o Goblin recolorido (os chefes em 2×), as
+torres evoluídas usam o sprite da base com pontos de tier, e o Mestre de Obras
+evoluído continua Peão. Para converter um modelo, acrescente a receita e rode o
+exportador.
+
 ## Dependências
 
 - [three.js](https://threejs.org) r169, versionado em `vendor/three/` (MIT).
@@ -236,6 +280,8 @@ as sombras. Só desce, nunca sobe — voltar atrás causaria oscilação visíve
 - `assets/nature/` — árvores, arbustos, pedras e flores estilizados (Quaternius, CC0;
   origem em `SOURCES.txt`), com as texturas embutidas reduzidas para 512 px por
   `scripts/shrink_glb_textures.py`. Os originais ficam em `art-src/`.
+- `sprites/pixel/` — folhas de sprites e `atlas.json` do visual pixel, gerados por
+  `node tools/pixel/exportar.mjs` (não edite à mão). O pipeline fica em `tools/pixel/`.
 - `godot/` — protótipo paralelo em Godot 4.7, seguindo o mesmo GDD.
 - `godot-web/` — build web do protótipo Godot.
 - `Fantasy_Tower_Defense_GDD_Claude.md` — documento de design.
@@ -247,3 +293,8 @@ O segundo teste carrega os 72 GLB e cobre mapeamento, pivôs, prévia de
 construção, falha de download, descarte durante carregamento e cache.
 Use um servidor HTTP local e abra `tests/tower-gallery.html` para inspecionar
 as cinco formas visuais. A galeria informa quantos GLB foram carregados.
+
+`node tests/pixel.test.mjs` cobre o visual pixel: a paleta, a matriz de
+projeção contra a fórmula documentada, o atlas exportado contra as receitas
+(tamanho das folhas, hash, PNG órfão) e contra o que `js/render2d/` pede, e a
+versão de cache do renderer 2D.

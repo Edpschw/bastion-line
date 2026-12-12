@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- characters.js busca os modelos em caminhos relativos à página do jogo
+     (assets/characters/...): a base aponta para a raiz do projeto. -->
+<base href="../../">
+<title>Bastion Line — sprites em pixel art</title>
+<style>
+  body{margin:0;padding:24px;background:#1b1f22;color:#e9e1cc;font:14px/1.5 system-ui,sans-serif}
+  h1{margin:0 0 4px;font-size:18px}
+  p{margin:0 0 16px;color:#b9b2a0}
+  #estado{margin-bottom:16px;font-family:ui-monospace,monospace;color:#f0cf88}
+  #estado.erro{color:#f18c7a;white-space:pre-wrap}
+  .folhas{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+  figure{margin:0;padding:10px;background:#252b2e;border:1px solid #3c4548}
+  figcaption{font:12px ui-monospace,monospace;color:#b9b2a0;margin-top:6px}
+  canvas{display:block;image-rendering:pixelated;
+    background:repeating-conic-gradient(#6b7a5a 0 25%,#62704f 0 50%) 0 0/16px 16px}
+  .paleta{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0 20px;max-width:760px}
+  .paleta span{width:18px;height:18px}
+</style>
+</head>
+<body>
+<h1>Sprites em pixel art</h1>
+<p>Modelos 3D do jogo renderizados na projeção do visual pixel e reduzidos à paleta. Esta página só mostra;
+  para gravar os arquivos em <code>sprites/pixel/</code>, rode <code>node tools/pixel/exportar.mjs</code>.</p>
+<div id="estado">Carregando…</div>
+<div class="paleta" id="paleta"></div>
+<div class="folhas" id="folhas"></div>
+<script type="module">
+import { assarTudo } from './tools/pixel/bake.js';
+import { PALETA } from './tools/pixel/paleta.js';
+
+const params = new URLSearchParams(location.search);
+const exportar = params.has('exportar');
+const zoom = Number(params.get('zoom')) || 3;
+const so = params.get('so') ? params.get('so').split(',') : null;
+const estado = document.getElementById('estado');
+
+for (const c of PALETA) {
+  const s = document.createElement('span');
+  s.style.background = c.hex;
+  s.title = c.rampa + ' ' + c.passo + ' ' + c.hex;
+  document.getElementById('paleta').appendChild(s);
+}
+
+function mostrar(folhas) {
+  const alvo = document.getElementById('folhas');
+  for (const f of folhas) {
+    const fig = document.createElement('figure');
+    f.canvas.style.width = f.canvas.width * zoom + 'px';
+    f.canvas.style.height = f.canvas.height * zoom + 'px';
+    fig.appendChild(f.canvas);
+    const cap = document.createElement('figcaption');
+    cap.textContent = f.chave + ' — quadro ' + f.meta.w + '×' + f.meta.h;
+    fig.appendChild(cap);
+    alvo.appendChild(fig);
+  }
+}
+
+/** Prancha ampliada sobre xadrez (pixel vira bloco n×n), para revisar a arte fora do navegador. */
+function ampliar(origem, n) {
+  const c = document.createElement('canvas');
+  c.width = origem.width * n;
+  c.height = origem.height * n;
+  const ctx = c.getContext('2d');
+  for (let y = 0; y < c.height; y += 8) {
+    for (let x = 0; x < c.width; x += 8) {
+      ctx.fillStyle = ((x + y) / 8) % 2 ? '#6b7a5a' : '#62704f';
+      ctx.fillRect(x, y, 8, 8);
+    }
+  }
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(origem, 0, 0, c.width, c.height);
+  return c.toDataURL('image/png');
+}
+
+try {
+  const t0 = performance.now();
+  const { folhas, atlas } = await assarTudo(msg => { estado.textContent = msg; }, { so });
+  estado.textContent = folhas.length + ' folhas em ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s.';
+  mostrar(folhas);
+  window.__pixel = { atlas, folhas };
+  if (exportar) {
+    const corpo = JSON.stringify({
+      atlas,
+      arquivos: folhas.map(f => ({ arquivo: f.arquivo, png: f.canvas.toDataURL('image/png') })),
+      previas: params.has('previa') ? folhas.map(f => ({ chave: f.chave, png: ampliar(f.canvas, 4) })) : null
+    });
+    const r = await fetch('/__pixel/resultado', { method: 'POST', body: corpo });
+    estado.textContent += r.ok ? ' Gravado.' : ' Falha ao gravar.';
+  }
+} catch (err) {
+  estado.classList.add('erro');
+  estado.textContent = String(err && err.stack || err);
+  if (exportar) fetch('/__pixel/erro', { method: 'POST', body: String(err && err.stack || err) });
+  throw err;
+}
+</script>
+</body>
+</html>
