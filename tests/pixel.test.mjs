@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 import * as THREE from '../vendor/three/three.module.min.js';
 import { PALETA, CONTORNO, criarQuantizador, rgbParaOklab } from '../tools/pixel/paleta.js';
 import { matrizProjecao, projetarPonto, PPU } from '../tools/pixel/estudio.js';
-import { RECEITAS } from '../tools/pixel/receitas.js';
+import { RECEITAS, RAIO_INIMIGO } from '../tools/pixel/receitas.js';
+import { TOWER_BRANCHES, towerModelKey } from '../js/render3d/towerModels.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ler = arquivo => fs.readFile(path.join(root, arquivo), 'utf8');
@@ -103,8 +104,23 @@ exigir('construtor/peao', ['idle', 'walk', 'attack', 'build'], DIRS);
 const html = await ler('index.html');
 const dados = vm.createContext({});
 vm.runInContext(html.slice(html.indexOf('var UNIT_BASE='), html.indexOf('var ENEMY_BASE=')), dados);
+// Toda forma de torre (base e 2 ramos × níveis 2 a 5) tem sprite próprio.
 for (const tipo of Object.keys(dados.UNIT_BASE).filter(t => t !== 'builder')) {
-  exigir('torre/' + tipo + '__base__L01', ['parado']);
+  exigir('torre/' + towerModelKey(tipo, 1), ['parado']);
+  for (const ramo of TOWER_BRANCHES[tipo]) {
+    assert.ok(dados.BRANCHES[tipo][ramo], `ramo ${ramo} de ${tipo} não existe no jogo`);
+    for (let nivel = 2; nivel <= 5; nivel++) exigir('torre/' + towerModelKey(tipo, nivel, ramo), ['parado']);
+  }
+}
+// Todo inimigo do jogo tem sprite próprio, no tamanho do raio que o jogo usa.
+vm.runInContext(html.slice(html.indexOf('var ENEMY_BASE='), html.indexOf('};', html.indexOf('var ENEMY_BASE=')) + 2), dados);
+for (const [tipo, base] of Object.entries(dados.ENEMY_BASE)) {
+  exigir('inimigo/' + tipo, ['walk', 'attack', 'death'], DIRS);
+  assert.equal(RAIO_INIMIGO[tipo], base.r, `raio de ${tipo} no visual pixel difere do jogo`);
+}
+exigir('lacaio/esqueleto', ['walk', 'attack'], DIRS);
+for (const ramo of Object.keys(dados.BRANCHES.builder)) {
+  exigir('construtor/' + ramo, ['idle', 'walk', 'attack', 'build'], DIRS);
 }
 const cenario = await ler('js/render2d/cenario.js');
 for (const [chave] of cenario.matchAll(/natureza\/[A-Za-z0-9_]+/g)) exigir(chave, ['parado']);

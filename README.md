@@ -193,10 +193,13 @@ Achados do simulador:
 
 ## Como o jogo é desenhado
 
-O jogo é **3D**: WebGL via three.js, em `js/render3d/`. Sem módulos ES ou
-WebGL, o tabuleiro dá lugar a um aviso explicando o que falta. Com
-`?visual=pixel` no endereço entra no lugar um protótipo em pixel art (ver
-[Visual pixel](#visual-pixel-protótipo)), com a mesma interface de renderer.
+O visual principal é **pixel art visto de cima**, em `js/render2d/` (ver
+[Visual pixel](#visual-pixel)): mais legível no celular, e o tabuleiro inteiro
+cabe na tela. Com `?visual=3d` no endereço entra o renderer **3D** (WebGL via
+three.js, em `js/render3d/`), com a mesma interface; sem módulos ES ou WebGL, o
+tabuleiro dá lugar a um aviso explicando o que falta. `?visual=pixel` continua
+aceito, para os endereços antigos. Os dois usam os mesmos modelos: os sprites
+do pixel são assados a partir dos GLB do 3D.
 
 O **núcleo do jogo vive em `index.html`** e roda inteiramente em coordenadas
 lógicas 2D (pixels, tabuleiro de 378×756). Ele não sabe que existe 3D: expõe
@@ -292,11 +295,11 @@ A cena mede o tempo médio de frame e desce de degrau sozinha quando o aparelho
 não sustenta ~18 fps: primeiro reduz resolução e mapa de sombra, depois desliga
 as sombras. Só desce, nunca sobe — voltar atrás causaria oscilação visível.
 
-### Visual pixel (protótipo)
+### Visual pixel
 
-Com `?visual=pixel` no endereço (por exemplo `http://localhost:8749/?visual=pixel`),
-o `index.html` carrega `js/render2d/` no lugar do 3D. É um protótipo para avaliar
-um visual de RPG em pixel art visto de cima, com arte própria: não copia sprites,
+É o visual que o `index.html` carrega por padrão (`js/render2d/`). Começou como
+protótipo para avaliar um visual de RPG em pixel art visto de cima e virou o
+principal em 2026-12. A arte é própria: não copia sprites,
 mapa nem identidade de nenhum jogo. A regra é a mesma do 3D: o renderer 2D tem a
 interface dele (`mount`, `render`, `resize`, `screenToLogical`, `dispose`) e só
 lê `readState()`.
@@ -328,11 +331,18 @@ fracionário: em tela de alta densidade, direto (cada pixel da arte varia no
 máximo 1 pixel físico); em tela comum, amplia por inteiro e reduz com filtro,
 para todos os pixels terem o mesmo tamanho.
 
-O que o protótipo ainda não tem: só o Goblin, o Peão e as 8 torres de nível 1
-têm sprite. Os outros inimigos usam o Goblin recolorido (os chefes em 2×), as
-torres evoluídas usam o sprite da base com pontos de tier, e o Mestre de Obras
-evoluído continua Peão. Para converter um modelo, acrescente a receita e rode o
-exportador.
+Todos os personagens e torres têm sprite próprio, gerado das receitas:
+
+- os 15 inimigos, com o modelo, a cor e o tamanho do elenco 3D (`ENEMY_CAST`,
+  escalado pelo raio de cada um, como no 3D): os chefes saem grandes do
+  próprio modelo, não ampliados;
+- o esqueleto do Necromante e o Mestre de Obras em cada vocação;
+- as 72 formas de torre (base mais 2 ramos × níveis 2 a 5).
+
+Se faltar um sprite, o renderer cai no Goblin recolorido ou na torre base com
+pontos de nível. `node tests/pixel.test.mjs` cobra que nenhum falte e que o raio
+de cada inimigo no pipeline seja o do jogo. Para converter um modelo novo,
+acrescente a receita e rode o exportador (cerca de 2 minutos).
 
 ## Dependências
 

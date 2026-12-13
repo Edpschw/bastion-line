@@ -7,8 +7,8 @@
 // A arte é desenhada numa tela nativa de 32 px por casa e ampliada por um
 // fator inteiro, sem suavização: todo pixel da arte vira um quadrado igual.
 
-import { carregarAtlas, desenharQuadro, folhaTingida } from './atlas.js?v=pixel-3';
-import { montarCenario } from './cenario.js?v=pixel-3';
+import { carregarAtlas, desenharQuadro, folhaTingida } from './atlas.js?v=pixel-4';
+import { montarCenario } from './cenario.js?v=pixel-4';
 
 const L = 32;                       // pixels nativos por casa
 const VOO = 1.15;                   // altura de voo, em casas (a mesma do 3D)
@@ -128,7 +128,16 @@ function createRenderer2D(atlas) {
   const px = x => ox + x * k;
   const py = y => oy + y * k;
   const caminhavel = u => !!(game.UNIT_BASE[u.type] && game.UNIT_BASE[u.type].walkable);
-  const spriteTorre = tipo => S['torre/' + tipo + '__base__L01'] || null;
+  // Cada forma de torre tem sprite próprio (as 72 dos modelos 3D); falta algum,
+  // usa a base do tipo.
+  const NIVEL_ARQUIVO = ['', 'L01', 'L05', 'L10', 'L15', 'L20'];
+  const spriteTorre = u => {
+    const tier = u.tier || 1;
+    const propria = tier > 1 && u.branch ? S['torre/' + u.type + '__' + u.branch + '__' + NIVEL_ARQUIVO[tier]] : null;
+    return propria || S['torre/' + u.type + '__base__L01'] || null;
+  };
+  // O Mestre de Obras muda de corpo com a vocação, como no 3D (builderCast).
+  const spriteConstrutor = b => (b && b.tier >= 2 && b.branch && S['construtor/' + b.branch]) || S['construtor/peao'];
   const centroCasa = u => ({ x: ox + (u.col + 0.5) * L, y: oy + (u.row + 0.5) * L });
 
   function mount(el, gameApi) {
@@ -383,7 +392,7 @@ function createRenderer2D(atlas) {
 
   function desenharTorre(u, alfa) {
     const c = centroCasa(u);
-    const sp = spriteTorre(u.type);
+    const sp = spriteTorre(u);
     g.globalAlpha = alfa;
     if (sp) desenharQuadro(g, sp, 'parado', 's', 0, c.x, c.y);
     else {
@@ -394,8 +403,8 @@ function createRenderer2D(atlas) {
       g.fillRect(c.x - 8, c.y - 19, 16, 24);
     }
     g.globalAlpha = 1;
-    // As evoluídas ainda usam o sprite da base: o tier aparece em pontos.
-    if (u.tier > 1 && sp) {
+    // Só se faltar o sprite da forma (cai na base), o nível aparece em pontos.
+    if (u.tier > 1 && sp && sp.arquivo === 'torres/' + u.type + '__base__L01.png') {
       const topo = c.y + sp.anims.parado.caixa.y0 - 5;
       const n = u.tier - 1, x0 = Math.round(c.x - (n * 4 - 1) / 2);
       for (let i = 0; i < n; i++) {
@@ -409,7 +418,7 @@ function createRenderer2D(atlas) {
 
   function folhaInimigo(tipo, cor) {
     const proprio = S['inimigo/' + tipo];
-    if (proprio) return { sp: proprio, img: proprio.img, esc: 1 };
+    if (proprio) return { sp: proprio, img: proprio.img, esc: 1, proprio: true };
     // Sem sprite próprio ainda: o goblin, recolorido para a cor do tipo.
     const goblin = S['inimigo/grunt'];
     return { sp: goblin, img: folhaTingida(goblin, cor || '#6a8a3a'), esc: 1 };
@@ -417,7 +426,7 @@ function createRenderer2D(atlas) {
 
   function desenharInimigo(e, mem, alturaVoo) {
     const f = folhaInimigo(e.type, e.color);
-    const esc = e.boss ? 2 : f.esc;
+    const esc = e.boss && !f.proprio ? 2 : f.esc;
     const lutando = e.fx && e.fx.fighting;
     const anim = lutando ? 'attack' : 'walk';
     const a = f.sp.anims[anim];
@@ -431,7 +440,7 @@ function createRenderer2D(atlas) {
 
   function desenharMorte(m, t) {
     const f = folhaInimigo(m.tipo, m.cor);
-    const esc = m.boss ? 2 : f.esc;
+    const esc = m.boss && !f.proprio ? 2 : f.esc;
     const a = f.sp.anims.death;
     const q = Math.min(a.quadros - 1, Math.floor((t - m.t0) * a.fps));
     const resto = t - m.t0 - 0.75;
@@ -441,7 +450,7 @@ function createRenderer2D(atlas) {
   }
 
   function desenharConstrutor(b, t) {
-    const sp = S['construtor/peao'];
+    const sp = spriteConstrutor(b);
     let anim = 'idle', dir = construtor.dir, desde = 0;
     if (t < construtor.ataqueAte) {
       anim = 'attack';
@@ -467,8 +476,8 @@ function createRenderer2D(atlas) {
   function desenharLacaio(m, t) {
     const mem = lacaios.get(m.id);
     if (!mem) return;
-    const goblin = S['inimigo/grunt'];
-    const img = folhaTingida(goblin, '#d9d3b9');   // esqueleto do Necromante
+    const goblin = S['lacaio/esqueleto'] || S['inimigo/grunt'];
+    const img = S['lacaio/esqueleto'] ? goblin.img : folhaTingida(goblin, '#d9d3b9');   // esqueleto do Necromante
     let anim = 'walk', q = 0;
     if (t - mem.ataqueDesde < 0.6) {
       anim = 'attack';
@@ -525,7 +534,7 @@ function createRenderer2D(atlas) {
     if (f.unitType && f.unitType.indexOf('builder') === 0) return { x: px(f.x1), y: py(f.y1) - 14 };
     for (const u of s.units) {
       if (u.x !== f.x1 || u.y !== f.y1) continue;
-      const c = centroCasa(u), sp = spriteTorre(u.type);
+      const c = centroCasa(u), sp = spriteTorre(u);
       return { x: c.x, y: c.y + (sp ? sp.anims.parado.caixa.y0 + 6 : -20) };
     }
     return { x: px(f.x1), y: py(f.y1) - 10 };   // elo da corrente, lacaio
@@ -715,8 +724,8 @@ function createRenderer2D(atlas) {
         }
         const u = item.u;
         if (!item.alfa && u.maxHp && u.hp < u.maxHp) {
-          const sp = spriteTorre(u.type), c = centroCasa(u);
-          barras.push([c.x, c.y + (sp ? sp.anims.parado.caixa.y0 : -24) - (u.tier > 1 ? 10 : 5), 16, u.hp / u.maxHp]);
+          const sp = spriteTorre(u), c = centroCasa(u);
+          barras.push([c.x, c.y + (sp ? sp.anims.parado.caixa.y0 : -24) - 5, 16, u.hp / u.maxHp]);
         }
       } else if (item.e) {
         const e = item.e, mem = inimigos.get(e.id);
@@ -768,13 +777,13 @@ function createRenderer2D(atlas) {
       }
     };
     for (const u of estado.units) {
-      const sp = spriteTorre(u.type);
+      const sp = spriteTorre(u);
       if (!sp || caminhavel(u)) continue;
       const c = centroCasa(u);
       testar(sp.anims.parado.caixa, c.x, c.y, { x: u.x, y: u.y });
     }
     const b = estado.builder;
-    if (b) testar(S['construtor/peao'].anims.idle.caixa, px(b.x), py(b.y), { x: b.x, y: b.y });
+    if (b) testar(spriteConstrutor(b).anims.idle.caixa, px(b.x), py(b.y), { x: b.x, y: b.y });
     return melhor;
   }
 

@@ -124,6 +124,640 @@
    },
    "v": "1830388f35"
   },
+  "inimigo/raider": {
+   "arquivo": "inimigos/raider.png",
+   "w": 46,
+   "h": 38,
+   "ax": 23,
+   "ay": 26,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 11,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "42210f272d"
+  },
+  "inimigo/wolf": {
+   "arquivo": "inimigos/wolf.png",
+   "w": 60,
+   "h": 58,
+   "ax": 30,
+   "ay": 42,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 11,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "7c6475dcc3"
+  },
+  "inimigo/brute": {
+   "arquivo": "inimigos/brute.png",
+   "w": 78,
+   "h": 72,
+   "ax": 39,
+   "ay": 61,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "27a1d28db8"
+  },
+  "inimigo/swarmling": {
+   "arquivo": "inimigos/swarmling.png",
+   "w": 36,
+   "h": 32,
+   "ax": 18,
+   "ay": 27,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 11,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "9969bdb357"
+  },
+  "inimigo/orc": {
+   "arquivo": "inimigos/orc.png",
+   "w": 106,
+   "h": 83,
+   "ax": 53,
+   "ay": 59,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "e48a4eaf40"
+  },
+  "inimigo/reaver": {
+   "arquivo": "inimigos/reaver.png",
+   "w": 140,
+   "h": 91,
+   "ax": 70,
+   "ay": 53,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "fccbb5ca26"
+  },
+  "inimigo/troll": {
+   "arquivo": "inimigos/troll.png",
+   "w": 114,
+   "h": 94,
+   "ax": 57,
+   "ay": 68,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "e2b3da4f3a"
+  },
+  "inimigo/golem": {
+   "arquivo": "inimigos/golem.png",
+   "w": 86,
+   "h": 92,
+   "ax": 43,
+   "ay": 79,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "302db56186"
+  },
+  "inimigo/shaman": {
+   "arquivo": "inimigos/shaman.png",
+   "w": 84,
+   "h": 70,
+   "ax": 42,
+   "ay": 46,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "6152bb4bd4"
+  },
+  "inimigo/assassin": {
+   "arquivo": "inimigos/assassin.png",
+   "w": 98,
+   "h": 64,
+   "ax": 49,
+   "ay": 36,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 11,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "2bc957d5be"
+  },
+  "inimigo/harpy": {
+   "arquivo": "inimigos/harpy.png",
+   "w": 52,
+   "h": 55,
+   "ax": 26,
+   "ay": 39,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "22bb3b2c23"
+  },
+  "inimigo/warlord": {
+   "arquivo": "inimigos/warlord.png",
+   "w": 160,
+   "h": 131,
+   "ax": 80,
+   "ay": 92,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "93f977c6cf"
+  },
+  "inimigo/deathking": {
+   "arquivo": "inimigos/deathking.png",
+   "w": 226,
+   "h": 154,
+   "ax": 113,
+   "ay": 86,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "5737b85aef"
+  },
+  "inimigo/boss": {
+   "arquivo": "inimigos/boss.png",
+   "w": 124,
+   "h": 125,
+   "ax": 62,
+   "ay": 88,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "death": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": false,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    }
+   },
+   "v": "e5ed013d44"
+  },
+  "lacaio/esqueleto": {
+   "arquivo": "lacaio/esqueleto.png",
+   "w": 20,
+   "h": 28,
+   "ax": 10,
+   "ay": 25,
+   "anims": {
+    "walk": {
+     "quadros": 6,
+     "fps": 9,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    }
+   },
+   "v": "118e61cacd"
+  },
   "construtor/peao": {
    "arquivo": "construtor/peao.png",
    "w": 52,
@@ -176,7 +810,223 @@
      }
     }
    },
-   "v": "eb38dd737d"
+   "v": "28dae1ea1c"
+  },
+  "construtor/cavaleiro": {
+   "arquivo": "construtor/cavaleiro.png",
+   "w": 70,
+   "h": 62,
+   "ax": 35,
+   "ay": 50,
+   "anims": {
+    "idle": {
+     "quadros": 4,
+     "fps": 4,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "walk": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    },
+    "build": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 12,
+      "e": 13,
+      "n": 14,
+      "w": 15
+     }
+    }
+   },
+   "v": "0d03aca54e"
+  },
+  "construtor/paladino": {
+   "arquivo": "construtor/paladino.png",
+   "w": 48,
+   "h": 54,
+   "ax": 24,
+   "ay": 40,
+   "anims": {
+    "idle": {
+     "quadros": 4,
+     "fps": 4,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "walk": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    },
+    "build": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 12,
+      "e": 13,
+      "n": 14,
+      "w": 15
+     }
+    }
+   },
+   "v": "0460abbcb6"
+  },
+  "construtor/feiticeiro": {
+   "arquivo": "construtor/feiticeiro.png",
+   "w": 46,
+   "h": 44,
+   "ax": 23,
+   "ay": 37,
+   "anims": {
+    "idle": {
+     "quadros": 4,
+     "fps": 4,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "walk": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    },
+    "build": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 12,
+      "e": 13,
+      "n": 14,
+      "w": 15
+     }
+    }
+   },
+   "v": "4480e2ca6f"
+  },
+  "construtor/naturalista": {
+   "arquivo": "construtor/naturalista.png",
+   "w": 50,
+   "h": 54,
+   "ax": 25,
+   "ay": 41,
+   "anims": {
+    "idle": {
+     "quadros": 4,
+     "fps": 4,
+     "laco": true,
+     "dirs": {
+      "s": 0,
+      "e": 1,
+      "n": 2,
+      "w": 3
+     }
+    },
+    "walk": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 4,
+      "e": 5,
+      "n": 6,
+      "w": 7
+     }
+    },
+    "attack": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 8,
+      "e": 9,
+      "n": 10,
+      "w": 11
+     }
+    },
+    "build": {
+     "quadros": 6,
+     "fps": 10,
+     "laco": true,
+     "dirs": {
+      "s": 12,
+      "e": 13,
+      "n": 14,
+      "w": 15
+     }
+    }
+   },
+   "v": "21801c8426"
   },
   "torre/militia__base__L01": {
    "arquivo": "torres/militia__base__L01.png",
@@ -194,7 +1044,151 @@
      }
     }
    },
-   "v": "fccb8adbce"
+   "v": "2eec45b7d9"
+  },
+  "torre/militia__guardiao__L05": {
+   "arquivo": "torres/militia__guardiao__L05.png",
+   "w": 30,
+   "h": 38,
+   "ax": 15,
+   "ay": 27,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "2f491c6e11"
+  },
+  "torre/militia__guardiao__L10": {
+   "arquivo": "torres/militia__guardiao__L10.png",
+   "w": 30,
+   "h": 40,
+   "ax": 15,
+   "ay": 29,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "c7cc3b4c35"
+  },
+  "torre/militia__guardiao__L15": {
+   "arquivo": "torres/militia__guardiao__L15.png",
+   "w": 30,
+   "h": 41,
+   "ax": 15,
+   "ay": 30,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "c3f99ac583"
+  },
+  "torre/militia__guardiao__L20": {
+   "arquivo": "torres/militia__guardiao__L20.png",
+   "w": 30,
+   "h": 42,
+   "ax": 15,
+   "ay": 31,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "5be6e7c252"
+  },
+  "torre/militia__guerreiro__L05": {
+   "arquivo": "torres/militia__guerreiro__L05.png",
+   "w": 30,
+   "h": 38,
+   "ax": 15,
+   "ay": 27,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "ade06cbe2e"
+  },
+  "torre/militia__guerreiro__L10": {
+   "arquivo": "torres/militia__guerreiro__L10.png",
+   "w": 30,
+   "h": 40,
+   "ax": 15,
+   "ay": 29,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "153e7b33f2"
+  },
+  "torre/militia__guerreiro__L15": {
+   "arquivo": "torres/militia__guerreiro__L15.png",
+   "w": 30,
+   "h": 41,
+   "ax": 15,
+   "ay": 30,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "d519c58065"
+  },
+  "torre/militia__guerreiro__L20": {
+   "arquivo": "torres/militia__guerreiro__L20.png",
+   "w": 30,
+   "h": 42,
+   "ax": 15,
+   "ay": 31,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "01eaeab70f"
   },
   "torre/archer__base__L01": {
    "arquivo": "torres/archer__base__L01.png",
@@ -212,7 +1206,151 @@
      }
     }
    },
-   "v": "cc5132db27"
+   "v": "e695e15ffe"
+  },
+  "torre/archer__patrulheira__L05": {
+   "arquivo": "torres/archer__patrulheira__L05.png",
+   "w": 30,
+   "h": 44,
+   "ax": 15,
+   "ay": 33,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "5478b38aae"
+  },
+  "torre/archer__patrulheira__L10": {
+   "arquivo": "torres/archer__patrulheira__L10.png",
+   "w": 30,
+   "h": 45,
+   "ax": 15,
+   "ay": 34,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "8ce863ea80"
+  },
+  "torre/archer__patrulheira__L15": {
+   "arquivo": "torres/archer__patrulheira__L15.png",
+   "w": 30,
+   "h": 46,
+   "ax": 15,
+   "ay": 35,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "af0957541f"
+  },
+  "torre/archer__patrulheira__L20": {
+   "arquivo": "torres/archer__patrulheira__L20.png",
+   "w": 30,
+   "h": 47,
+   "ax": 15,
+   "ay": 36,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "67fb5b614b"
+  },
+  "torre/archer__francoatiradora__L05": {
+   "arquivo": "torres/archer__francoatiradora__L05.png",
+   "w": 30,
+   "h": 44,
+   "ax": 15,
+   "ay": 33,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "9eb5b11a2e"
+  },
+  "torre/archer__francoatiradora__L10": {
+   "arquivo": "torres/archer__francoatiradora__L10.png",
+   "w": 30,
+   "h": 45,
+   "ax": 15,
+   "ay": 34,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "e4fd23472c"
+  },
+  "torre/archer__francoatiradora__L15": {
+   "arquivo": "torres/archer__francoatiradora__L15.png",
+   "w": 30,
+   "h": 46,
+   "ax": 15,
+   "ay": 35,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "dd10ebe9e7"
+  },
+  "torre/archer__francoatiradora__L20": {
+   "arquivo": "torres/archer__francoatiradora__L20.png",
+   "w": 30,
+   "h": 47,
+   "ax": 15,
+   "ay": 36,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "ca941937dc"
   },
   "torre/mage__base__L01": {
    "arquivo": "torres/mage__base__L01.png",
@@ -230,7 +1368,151 @@
      }
     }
    },
-   "v": "7d0fb561ef"
+   "v": "a86517553d"
+  },
+  "torre/mage__piromante__L05": {
+   "arquivo": "torres/mage__piromante__L05.png",
+   "w": 24,
+   "h": 37,
+   "ax": 12,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "1d40aae651"
+  },
+  "torre/mage__piromante__L10": {
+   "arquivo": "torres/mage__piromante__L10.png",
+   "w": 24,
+   "h": 38,
+   "ax": 12,
+   "ay": 29,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "77b96c9765"
+  },
+  "torre/mage__piromante__L15": {
+   "arquivo": "torres/mage__piromante__L15.png",
+   "w": 24,
+   "h": 39,
+   "ax": 12,
+   "ay": 30,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "dac80b19db"
+  },
+  "torre/mage__piromante__L20": {
+   "arquivo": "torres/mage__piromante__L20.png",
+   "w": 24,
+   "h": 42,
+   "ax": 12,
+   "ay": 33,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "a3cb216c47"
+  },
+  "torre/mage__arcanista__L05": {
+   "arquivo": "torres/mage__arcanista__L05.png",
+   "w": 24,
+   "h": 36,
+   "ax": 12,
+   "ay": 27,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "1947411b8b"
+  },
+  "torre/mage__arcanista__L10": {
+   "arquivo": "torres/mage__arcanista__L10.png",
+   "w": 24,
+   "h": 37,
+   "ax": 12,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "05ccfc7e3d"
+  },
+  "torre/mage__arcanista__L15": {
+   "arquivo": "torres/mage__arcanista__L15.png",
+   "w": 24,
+   "h": 39,
+   "ax": 12,
+   "ay": 30,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "f4aecf21af"
+  },
+  "torre/mage__arcanista__L20": {
+   "arquivo": "torres/mage__arcanista__L20.png",
+   "w": 24,
+   "h": 42,
+   "ax": 12,
+   "ay": 33,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "47b3c4ef76"
   },
   "torre/frost__base__L01": {
    "arquivo": "torres/frost__base__L01.png",
@@ -248,7 +1530,151 @@
      }
     }
    },
-   "v": "1c4e9fd72f"
+   "v": "695564a034"
+  },
+  "torre/frost__eterna__L05": {
+   "arquivo": "torres/frost__eterna__L05.png",
+   "w": 24,
+   "h": 35,
+   "ax": 12,
+   "ay": 26,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "7e83138d5d"
+  },
+  "torre/frost__eterna__L10": {
+   "arquivo": "torres/frost__eterna__L10.png",
+   "w": 24,
+   "h": 36,
+   "ax": 12,
+   "ay": 27,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "0a2feaf588"
+  },
+  "torre/frost__eterna__L15": {
+   "arquivo": "torres/frost__eterna__L15.png",
+   "w": 24,
+   "h": 38,
+   "ax": 12,
+   "ay": 29,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "c655b0d91e"
+  },
+  "torre/frost__eterna__L20": {
+   "arquivo": "torres/frost__eterna__L20.png",
+   "w": 24,
+   "h": 39,
+   "ax": 12,
+   "ay": 30,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "04264aa11a"
+  },
+  "torre/frost__cristalina__L05": {
+   "arquivo": "torres/frost__cristalina__L05.png",
+   "w": 24,
+   "h": 34,
+   "ax": 12,
+   "ay": 25,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "9e937bcd08"
+  },
+  "torre/frost__cristalina__L10": {
+   "arquivo": "torres/frost__cristalina__L10.png",
+   "w": 24,
+   "h": 35,
+   "ax": 12,
+   "ay": 26,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "55dca6f596"
+  },
+  "torre/frost__cristalina__L15": {
+   "arquivo": "torres/frost__cristalina__L15.png",
+   "w": 24,
+   "h": 36,
+   "ax": 12,
+   "ay": 27,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "dee440a287"
+  },
+  "torre/frost__cristalina__L20": {
+   "arquivo": "torres/frost__cristalina__L20.png",
+   "w": 24,
+   "h": 37,
+   "ax": 12,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "95161914e0"
   },
   "torre/lightning__base__L01": {
    "arquivo": "torres/lightning__base__L01.png",
@@ -266,7 +1692,151 @@
      }
     }
    },
-   "v": "b3ad69904c"
+   "v": "b9d2995a4b"
+  },
+  "torre/lightning__corrente__L05": {
+   "arquivo": "torres/lightning__corrente__L05.png",
+   "w": 24,
+   "h": 35,
+   "ax": 12,
+   "ay": 26,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "6c82027070"
+  },
+  "torre/lightning__corrente__L10": {
+   "arquivo": "torres/lightning__corrente__L10.png",
+   "w": 24,
+   "h": 37,
+   "ax": 12,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "6fbda653b1"
+  },
+  "torre/lightning__corrente__L15": {
+   "arquivo": "torres/lightning__corrente__L15.png",
+   "w": 24,
+   "h": 38,
+   "ax": 12,
+   "ay": 29,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "ecb4375da3"
+  },
+  "torre/lightning__corrente__L20": {
+   "arquivo": "torres/lightning__corrente__L20.png",
+   "w": 24,
+   "h": 39,
+   "ax": 12,
+   "ay": 30,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "02fdf2e72f"
+  },
+  "torre/lightning__canhao__L05": {
+   "arquivo": "torres/lightning__canhao__L05.png",
+   "w": 24,
+   "h": 33,
+   "ax": 12,
+   "ay": 24,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "dfd408b9cc"
+  },
+  "torre/lightning__canhao__L10": {
+   "arquivo": "torres/lightning__canhao__L10.png",
+   "w": 24,
+   "h": 34,
+   "ax": 12,
+   "ay": 25,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "1746fc7498"
+  },
+  "torre/lightning__canhao__L15": {
+   "arquivo": "torres/lightning__canhao__L15.png",
+   "w": 24,
+   "h": 36,
+   "ax": 12,
+   "ay": 27,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "f2258274ae"
+  },
+  "torre/lightning__canhao__L20": {
+   "arquivo": "torres/lightning__canhao__L20.png",
+   "w": 24,
+   "h": 37,
+   "ax": 12,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "168595b828"
   },
   "torre/nature__base__L01": {
    "arquivo": "torres/nature__base__L01.png",
@@ -284,7 +1854,151 @@
      }
     }
    },
-   "v": "64a06b5065"
+   "v": "cac866d8db"
+  },
+  "torre/nature__bosque__L05": {
+   "arquivo": "torres/nature__bosque__L05.png",
+   "w": 24,
+   "h": 37,
+   "ax": 12,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "8f515a4fc9"
+  },
+  "torre/nature__bosque__L10": {
+   "arquivo": "torres/nature__bosque__L10.png",
+   "w": 24,
+   "h": 37,
+   "ax": 12,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "c9488da246"
+  },
+  "torre/nature__bosque__L15": {
+   "arquivo": "torres/nature__bosque__L15.png",
+   "w": 24,
+   "h": 37,
+   "ax": 12,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "37fcf883c5"
+  },
+  "torre/nature__bosque__L20": {
+   "arquivo": "torres/nature__bosque__L20.png",
+   "w": 24,
+   "h": 37,
+   "ax": 12,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "9113e439cd"
+  },
+  "torre/nature__praga__L05": {
+   "arquivo": "torres/nature__praga__L05.png",
+   "w": 24,
+   "h": 37,
+   "ax": 12,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "ae1446e59b"
+  },
+  "torre/nature__praga__L10": {
+   "arquivo": "torres/nature__praga__L10.png",
+   "w": 24,
+   "h": 37,
+   "ax": 12,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "157c3bb2f3"
+  },
+  "torre/nature__praga__L15": {
+   "arquivo": "torres/nature__praga__L15.png",
+   "w": 24,
+   "h": 37,
+   "ax": 12,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "9d4ee702f3"
+  },
+  "torre/nature__praga__L20": {
+   "arquivo": "torres/nature__praga__L20.png",
+   "w": 24,
+   "h": 37,
+   "ax": 12,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "2e95698b29"
   },
   "torre/trap__base__L01": {
    "arquivo": "torres/trap__base__L01.png",
@@ -302,7 +2016,151 @@
      }
     }
    },
-   "v": "079c30a9ea"
+   "v": "d2c10fab60"
+  },
+  "torre/trap__toxica__L05": {
+   "arquivo": "torres/trap__toxica__L05.png",
+   "w": 22,
+   "h": 19,
+   "ax": 11,
+   "ay": 10,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "49fe676c7e"
+  },
+  "torre/trap__toxica__L10": {
+   "arquivo": "torres/trap__toxica__L10.png",
+   "w": 22,
+   "h": 19,
+   "ax": 11,
+   "ay": 10,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "e0c5190542"
+  },
+  "torre/trap__toxica__L15": {
+   "arquivo": "torres/trap__toxica__L15.png",
+   "w": 22,
+   "h": 19,
+   "ax": 11,
+   "ay": 10,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "5b7fd25396"
+  },
+  "torre/trap__toxica__L20": {
+   "arquivo": "torres/trap__toxica__L20.png",
+   "w": 22,
+   "h": 19,
+   "ax": 11,
+   "ay": 10,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "55ee3ec444"
+  },
+  "torre/trap__explosiva__L05": {
+   "arquivo": "torres/trap__explosiva__L05.png",
+   "w": 22,
+   "h": 19,
+   "ax": 11,
+   "ay": 10,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "5ea3127a20"
+  },
+  "torre/trap__explosiva__L10": {
+   "arquivo": "torres/trap__explosiva__L10.png",
+   "w": 22,
+   "h": 19,
+   "ax": 11,
+   "ay": 10,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "5ea3127a20"
+  },
+  "torre/trap__explosiva__L15": {
+   "arquivo": "torres/trap__explosiva__L15.png",
+   "w": 22,
+   "h": 19,
+   "ax": 11,
+   "ay": 10,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "16604507fd"
+  },
+  "torre/trap__explosiva__L20": {
+   "arquivo": "torres/trap__explosiva__L20.png",
+   "w": 22,
+   "h": 19,
+   "ax": 11,
+   "ay": 10,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "343979d75b"
   },
   "torre/necro__base__L01": {
    "arquivo": "torres/necro__base__L01.png",
@@ -320,7 +2178,151 @@
      }
     }
    },
-   "v": "c04f8d95af"
+   "v": "a618b7fd49"
+  },
+  "torre/necro__lich__L05": {
+   "arquivo": "torres/necro__lich__L05.png",
+   "w": 30,
+   "h": 39,
+   "ax": 15,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "080a525b81"
+  },
+  "torre/necro__lich__L10": {
+   "arquivo": "torres/necro__lich__L10.png",
+   "w": 30,
+   "h": 41,
+   "ax": 15,
+   "ay": 30,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "e4e92f93d0"
+  },
+  "torre/necro__lich__L15": {
+   "arquivo": "torres/necro__lich__L15.png",
+   "w": 30,
+   "h": 41,
+   "ax": 15,
+   "ay": 30,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "911ddbff8e"
+  },
+  "torre/necro__lich__L20": {
+   "arquivo": "torres/necro__lich__L20.png",
+   "w": 30,
+   "h": 43,
+   "ax": 15,
+   "ay": 32,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "0f0aadc9b0"
+  },
+  "torre/necro__senhor__L05": {
+   "arquivo": "torres/necro__senhor__L05.png",
+   "w": 30,
+   "h": 39,
+   "ax": 15,
+   "ay": 28,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "dded2d14ec"
+  },
+  "torre/necro__senhor__L10": {
+   "arquivo": "torres/necro__senhor__L10.png",
+   "w": 30,
+   "h": 41,
+   "ax": 15,
+   "ay": 30,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "ec294ac7a2"
+  },
+  "torre/necro__senhor__L15": {
+   "arquivo": "torres/necro__senhor__L15.png",
+   "w": 30,
+   "h": 41,
+   "ax": 15,
+   "ay": 30,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "d8ced89318"
+  },
+  "torre/necro__senhor__L20": {
+   "arquivo": "torres/necro__senhor__L20.png",
+   "w": 30,
+   "h": 43,
+   "ax": 15,
+   "ay": 32,
+   "anims": {
+    "parado": {
+     "quadros": 1,
+     "fps": 1,
+     "laco": true,
+     "dirs": {
+      "s": 0
+     }
+    }
+   },
+   "v": "0888fbb231"
   },
   "natureza/Pine_A": {
    "arquivo": "natureza/Pine_A.png",
@@ -338,7 +2340,7 @@
      }
     }
    },
-   "v": "8f6d3c1a24"
+   "v": "69150216a7"
   },
   "natureza/Pine_C": {
    "arquivo": "natureza/Pine_C.png",
@@ -356,7 +2358,7 @@
      }
     }
    },
-   "v": "8c6d4285ed"
+   "v": "9325bce6ad"
   },
   "natureza/Tree_A": {
    "arquivo": "natureza/Tree_A.png",
@@ -374,7 +2376,7 @@
      }
     }
    },
-   "v": "a488a67e92"
+   "v": "28a439032a"
   },
   "natureza/Pine_B": {
    "arquivo": "natureza/Pine_B.png",
@@ -392,7 +2394,7 @@
      }
     }
    },
-   "v": "9ae79dfcba"
+   "v": "96e65afadf"
   },
   "natureza/Bushes_0": {
    "arquivo": "natureza/Bushes_0.png",
@@ -410,7 +2412,7 @@
      }
     }
    },
-   "v": "c15a77ed71"
+   "v": "f89d879fcc"
   },
   "natureza/Bush_Flowers": {
    "arquivo": "natureza/Bush_Flowers.png",
@@ -464,7 +2466,7 @@
      }
     }
    },
-   "v": "699d852645"
+   "v": "1213affc9c"
   },
   "natureza/Dead_Tree": {
    "arquivo": "natureza/Dead_Tree.png",
@@ -482,7 +2484,7 @@
      }
     }
    },
-   "v": "a810ed27e3"
+   "v": "ec391cdcf1"
   },
   "natureza/Rock_A": {
    "arquivo": "natureza/Rock_A.png",
@@ -518,7 +2520,7 @@
      }
     }
    },
-   "v": "59735bebce"
+   "v": "d48db86465"
   },
   "cenario/portao": {
    "arquivo": "cenario/portao.png",
@@ -536,7 +2538,7 @@
      }
     }
    },
-   "v": "4f397a2896"
+   "v": "f0e8651479"
   },
   "cenario/portal": {
    "arquivo": "cenario/portal.png",
@@ -554,7 +2556,7 @@
      }
     }
    },
-   "v": "b435101380"
+   "v": "c77fb45d69"
   },
   "chao/grama": {
    "arquivo": "chao/grama.png",

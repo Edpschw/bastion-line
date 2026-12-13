@@ -9,6 +9,8 @@
 // direita, acima e abaixo da origem); o excesso transparente é cortado depois.
 // -----------------------------------------------------------------------------
 import * as THREE from '../../vendor/three/three.module.min.js';
+import { ENEMY_CAST, MINION_CAST, builderCast } from '../../js/render3d/characters.js?v=siege-art-6';
+import { TOWER_BRANCHES, towerModelKey } from '../../js/render3d/towerModels.js';
 
 /**
  * Projeção do visual pixel (ver matrizProjecao em estudio.js): a altura sobe
@@ -46,18 +48,86 @@ const CAIXA_MIUDA = { esq: 1.4, dir: 1.2, cima: 1.6, baixo: 0.8 };
 // elenco × UNIT_SCALE × escala pelo raio); o Mestre de Obras fica menor que no
 // 3D, onde ele é exagerado para ser lido de longe: aqui uma figura de ~1 casa
 // já se destaca, como nos RPGs de visão de cima.
-const ALTURA_GOBLIN = 0.78 * 1.2 * Math.max(0.74, (11 / 54) / 0.22);
+const UNIT_SCALE = 1.2;
+const escalaPeloRaio = r => Math.max(0.74, (r / 54) / 0.22);
+const ALTURA_GOBLIN = 0.78 * UNIT_SCALE * escalaPeloRaio(11);
 const ALTURA_CONSTRUTOR = 1.1;
+
+// Raio de cada inimigo (ENEMY_BASE[].r no index.html): o 3D escala o modelo por
+// ele, e o pixel repete a conta para cada criatura ter o tamanho que tem lá.
+// O teste do visual pixel confere estes números contra o jogo.
+export const RAIO_INIMIGO = {
+  grunt: 11, raider: 9, wolf: 10, brute: 14, orc: 14, reaver: 15, troll: 15, golem: 16,
+  shaman: 12, assassin: 11, swarmling: 7, harpy: 10, warlord: 19, boss: 20, deathking: 20
+};
+
+/** Caixa de render que acompanha o tamanho da criatura (o excesso é cortado). */
+function caixaPara(altura) {
+  const k = Math.max(1, altura / ALTURA_GOBLIN);
+  const c = CAIXA_PERSONAGEM;
+  return { esq: c.esq * k, dir: c.dir * k, cima: c.cima * k, baixo: c.baixo * Math.min(k, 1.6) };
+}
+
+/** Um inimigo: o modelo, a cor e o tamanho do elenco 3D (ENEMY_CAST). */
+function receitaInimigo(tipo) {
+  const elenco = ENEMY_CAST[tipo];
+  const altura = elenco.height * UNIT_SCALE * escalaPeloRaio(RAIO_INIMIGO[tipo]);
+  return {
+    chave: 'inimigo/' + tipo, arquivo: 'inimigos/' + tipo + '.png', tipo: 'personagem',
+    personagem: elenco.key, tint: elenco.tint, tintStrength: elenco.tintStrength,
+    altura, caixa: caixaPara(altura), projecao: PROJECAO_PERSONAGEM,
+    anims: [
+      { nome: 'walk', estado: elenco.run ? 'run' : 'walk', quadros: 6, fps: elenco.run ? 11 : 9, laco: true, dirs: DIRS },
+      { nome: 'attack', estado: 'attack', quadros: 6, fps: 10, laco: true, dirs: DIRS },
+      { nome: 'death', estado: 'death', quadros: 6, fps: 9, laco: false, dirs: DIRS }
+    ]
+  };
+}
+
+/** O Mestre de Obras de cada vocação (builderCast), com o ataque de cada uma. */
+function receitaVocacao(ramo) {
+  const forma = builderCast(2, ramo);
+  return {
+    chave: 'construtor/' + ramo, arquivo: 'construtor/' + ramo + '.png', tipo: 'personagem',
+    personagem: forma.key, tint: forma.tint, tintStrength: forma.tintStrength,
+    altura: ALTURA_CONSTRUTOR, caixa: CAIXA_PERSONAGEM, projecao: PROJECAO_PERSONAGEM,
+    anims: [
+      { nome: 'idle', estado: 'idle', quadros: 4, fps: 4, laco: true, dirs: DIRS },
+      { nome: 'walk', estado: 'walk', quadros: 6, fps: 10, laco: true, dirs: DIRS },
+      { nome: 'attack', estado: forma.attack, quadros: 6, fps: 10, laco: true, dirs: DIRS },
+      { nome: 'build', estado: 'build', quadros: 6, fps: 10, laco: true, dirs: DIRS }
+    ]
+  };
+}
+
+// As formas evoluídas são mais altas que a base: a caixa delas sobe mais.
+const TORRE_EVOLUIDA = { ...TORRE, caixa: { ...TORRE.caixa, esq: 1.8, dir: 1.8, cima: 4.4 } };
+
+/** Todas as formas de torre: base (nível 1) e 2 ramos × níveis 2 a 5. */
+function receitasTorres() {
+  const lista = [];
+  for (const [tipo, ramos] of Object.entries(TOWER_BRANCHES)) {
+    for (const [nivel, ramo] of [[1, null], ...ramos.flatMap(r => [2, 3, 4, 5].map(n => [n, r]))]) {
+      const nome = towerModelKey(tipo, nivel, ramo);
+      lista.push({
+        chave: 'torre/' + nome, arquivo: 'torres/' + nome + '.png', tipo: 'glb',
+        glb: 'assets/towers/detailed/' + nome + '.glb', ...(nivel === 1 ? TORRE : TORRE_EVOLUIDA)
+      });
+    }
+  }
+  return lista;
+}
 
 export const RECEITAS = [
   // ---- personagens ----------------------------------------------------------
+  ...Object.keys(ENEMY_CAST).map(receitaInimigo),
   {
-    chave: 'inimigo/grunt', arquivo: 'inimigos/grunt.png', tipo: 'personagem',
-    personagem: 'orc', altura: ALTURA_GOBLIN, caixa: CAIXA_PERSONAGEM, projecao: PROJECAO_PERSONAGEM,
+    chave: 'lacaio/esqueleto', arquivo: 'lacaio/esqueleto.png', tipo: 'personagem',
+    personagem: MINION_CAST.key, altura: MINION_CAST.height * UNIT_SCALE * escalaPeloRaio(11),
+    caixa: CAIXA_PERSONAGEM, projecao: PROJECAO_PERSONAGEM,
     anims: [
       { nome: 'walk', estado: 'walk', quadros: 6, fps: 9, laco: true, dirs: DIRS },
-      { nome: 'attack', estado: 'attack', quadros: 6, fps: 10, laco: true, dirs: DIRS },
-      { nome: 'death', estado: 'death', quadros: 6, fps: 9, laco: false, dirs: DIRS }
+      { nome: 'attack', estado: 'attack', quadros: 6, fps: 10, laco: true, dirs: DIRS }
     ]
   },
   {
@@ -70,13 +140,10 @@ export const RECEITAS = [
       { nome: 'build', estado: 'build', quadros: 6, fps: 10, laco: true, dirs: DIRS }
     ]
   },
+  ...['cavaleiro', 'paladino', 'feiticeiro', 'naturalista'].map(receitaVocacao),
 
-  // ---- torres (1 célula = 1 unidade) ----------------------------------------
-  // Por ora só o nível 1 de cada tipo: as evoluídas usam o sprite da base.
-  ...['militia', 'archer', 'mage', 'frost', 'lightning', 'nature', 'trap', 'necro'].map(tipo => ({
-    chave: 'torre/' + tipo + '__base__L01', arquivo: 'torres/' + tipo + '__base__L01.png', tipo: 'glb',
-    glb: 'assets/towers/detailed/' + tipo + '__base__L01.glb', ...TORRE
-  })),
+  // ---- torres (1 célula = 1 unidade): as 72 formas dos modelos 3D -------------
+  ...receitasTorres(),
 
   // ---- natureza (Quaternius, CC0), normalizada pela altura ------------------
   // Ficaram de fora: Bush_A (outonal, vira uma mancha vermelha), a segunda

@@ -445,7 +445,7 @@ BRANCHES.necro={
 // Vocações do Mestre de Obras, inspiradas nas 4 vocações clássicas de Tibia
 // (Knight/Paladin/Sorcerer/Druid) e sua promoção — arquétipo só, nenhum asset
 // ou nome do jogo original é reaproduzido. O construtor tem sua própria escala
-// de 3 estágios (Peão → vocação → promoção), independente do sistema de 20
+// de 3 estágios (Peão → vocação → promoção), independente do sistema de 5
 // níveis das torres: ele é único e permanente, não uma unidade comprável.
 // O quarto ramo se chama "Naturalista" em vez de "Druida" porque esse nome já
 // é o da torre nature — evita duas coisas diferentes com o mesmo nome na tela.
@@ -1221,7 +1221,7 @@ function creditKill(u){
 // ---------------------------------------------------------------------------
 // Combate e evolução do Mestre de Obras
 // ---------------------------------------------------------------------------
-// Escala própria e simples (tier 1→2→3), independente do sistema de 20
+// Escala própria e simples (tier 1→2→3), independente do sistema de 5
 // níveis/marcos/relíquias das torres: o construtor é único e permanente, não
 // uma unidade comprável em série, então não precisa da mesma profundidade.
 
@@ -2826,18 +2826,18 @@ requestAnimationFrame(frame);
 </script>
 
 <!--
-  Renderer 3D (three.js). Carregado como módulo, ou seja, depois do núcleo do
-  jogo acima: ele se anexa sozinho via window.BastionLine.attachRenderer().
-  Sem WebGL, o próprio módulo avisa na tela (#bootMsg) que o jogo não pode rodar.
-  Com ?visual=pixel no endereço entra no lugar o protótipo em pixel art
-  (js/render2d/), que se anexa do mesmo jeito.
+  Renderer. O visual padrão é o pixel art (js/render2d/); com ?visual=3d no
+  endereço entra o renderer three.js (js/render3d/). Os dois são módulos,
+  carregados depois do núcleo do jogo acima, e se anexam sozinhos via
+  window.BastionLine.attachRenderer(). Sem WebGL, o 3D avisa na tela (#bootMsg).
+  ?visual=pixel continua valendo, para os endereços antigos.
 -->
 <script>
 (function(){
-  var pixel=/[?&]visual=pixel(&|$)/.test(location.search);
+  var pixel=!/[?&]visual=3d(&|$)/.test(location.search);
   var s=document.createElement('script');
   s.type='module';
-  s.src=pixel ? 'js/render2d/index.js?v=pixel-3' : 'js/render3d/index.js?v=siege-art-8';
+  s.src=pixel ? 'js/render2d/index.js?v=pixel-4' : 'js/render3d/index.js?v=siege-art-8';
   document.body.appendChild(s);
   if(pixel){ var m=document.getElementById('bootMsg'); if(m) m.textContent='Carregando o visual pixel…'; }
 })();
