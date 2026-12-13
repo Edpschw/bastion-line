@@ -2837,7 +2837,7 @@ requestAnimationFrame(frame);
   var pixel=!/[?&]visual=3d(&|$)/.test(location.search);
   var s=document.createElement('script');
   s.type='module';
-  s.src=pixel ? 'js/render2d/index.js?v=pixel-4' : 'js/render3d/index.js?v=siege-art-8';
+  s.src=pixel ? 'js/render2d/index.js?v=pixel-5' : 'js/render3d/index.js?v=siege-art-8';
   document.body.appendChild(s);
   if(pixel){ var m=document.getElementById('bootMsg'); if(m) m.textContent='Carregando o visual pixel…'; }
 })();

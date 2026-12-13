@@ -1,4 +1,4 @@
-// Renderer em pixel art (protótipo), ligado por ?visual=pixel no endereço.
+// Renderer em pixel art: o visual padrão do jogo (?visual=3d troca pelo renderer three.js).
 // Tem a mesma interface do renderer 3D (mount, render, resize,
 // screenToLogical, dispose) e, como ele, só lê o estado do jogo: nenhuma regra
 // mora aqui. Os sprites saem dos próprios modelos 3D pelo pipeline de
@@ -7,14 +7,14 @@
 // A arte é desenhada numa tela nativa de 32 px por casa e ampliada por um
 // fator inteiro, sem suavização: todo pixel da arte vira um quadrado igual.
 
-import { carregarAtlas, desenharQuadro, folhaTingida } from './atlas.js?v=pixel-4';
-import { montarCenario } from './cenario.js?v=pixel-4';
+import { carregarAtlas, desenharQuadro, folhaTingida } from './atlas.js?v=pixel-5';
+import { montarCenario } from './cenario.js?v=pixel-5';
 
 const L = 32;                       // pixels nativos por casa
 const VOO = 1.15;                   // altura de voo, em casas (a mesma do 3D)
 const MARGEM_H = 16, MARGEM_V = 24; // folga mínima em volta do tabuleiro
 const CONTORNO = '#17121d';
-const DICA = 'clique numa casa ou 1–8: construir · setas: andar com o Mestre de Obras · visual pixel em teste: tire ?visual=pixel do endereço para voltar ao 3D';
+const DICA = 'clique numa casa ou 1–8: construir · setas: andar com o Mestre de Obras · ?visual=3d no endereço troca para o visual 3D';
 
 function hash01(n) {
   let h = Math.imul((n | 0) ^ 0x9e3779b9, 2654435761);
@@ -830,12 +830,12 @@ async function boot() {
     console.error('[Bastion Line] sprites do visual pixel indisponíveis:', err);
     const el = document.getElementById('bootMsg');
     if (el) {
-      el.textContent = 'Não deu para carregar os sprites do visual pixel. Tire ?visual=pixel do endereço para jogar em 3D.';
+      el.textContent = 'Não deu para carregar os sprites do visual pixel. Ponha ?visual=3d no endereço para jogar em 3D.';
       el.classList.add('is-error');
     }
     return;
   }
-  if (game.attachRenderer(createRenderer2D(atlas))) console.info('[Bastion Line] renderer pixel ativo (protótipo).');
+  if (game.attachRenderer(createRenderer2D(atlas))) console.info('[Bastion Line] renderer pixel ativo.');
 }
 
 if (document.readyState === 'loading') {
