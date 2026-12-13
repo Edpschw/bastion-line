@@ -22,12 +22,17 @@ Jogue abrindo `index.html` — é um único arquivo estático, sem build.
 
 ### Torres
 
-As oito do GDD têm 20 níveis. O nível 5 escolhe um dos dois ramos; os
-níveis 10, 15 e 20 desbloqueiam novas mecânicas, enquanto os intermediários
-melhoram vida, dano, alcance e cadência. `TOWER_LEVELS` concentra os marcos,
-`getBaseStats()` calcula a progressão e `visualTier()` escolhe uma das cinco
-formas 3D (básica, evoluída, avançada, épica e suprema). A arte 3D usa
-paletas e silhuetas distintas por ramo, inspiradas no plano visual da conversa.
+As oito do GDD têm 5 níveis, e cada nível é uma forma 3D (básica, evoluída,
+avançada, épica e suprema). O nível 2 escolhe um dos dois ramos; os níveis 3, 4
+e 5 trazem habilidades novas e também melhoram vida, dano, alcance e cadência.
+`TOWER_LEVELS` guarda as habilidades e `getBaseStats()` calcula os atributos. A
+arte 3D usa paletas e silhuetas distintas por ramo, inspiradas no plano visual
+da conversa.
+
+Antes eram 20 níveis: os marcos 5, 10, 15 e 20 e, entre eles, 15 compras de
+"Aprimorar" com ganho pequeno. Os 5 níveis de hoje têm os atributos e as
+habilidades daqueles marcos. `tests/tower-levels.test.js` cobra que todo nível
+dê mais de 15% de dano por segundo ou uma habilidade nova.
 
 | Torre | Função | Ramos |
 |---|---|---|
@@ -56,7 +61,7 @@ acerto por completo — armadura, perda de força por salto, todo efeito embutid
 e duplicar isso era como as duas versões iriam divergir.
 
 A Armadilha continua `walkable` em todos os níveis. O Senhor da Morte sustenta
-1/2/3/5/7 esqueletos nos níveis 1/5/10/15/20 (mais um com a relíquia Livro).
+1/2/3/5/7 esqueletos nos níveis 1 a 5 (mais um com a relíquia Livro).
 
 ### Elenco
 
@@ -135,8 +140,9 @@ comentário do porquê:
 | Constante | Valor | Efeito |
 |---|---|---|
 | `WAVE_HP`, `WAVE_HP2`, `BOSS_HP` | 0,2 · 0,08 · 0,55 | vida dos inimigos cresce em curva quadrática (onda 20 ≈ ×33); chefe com 55% disso |
-| `LEVEL_DMG`, `LEVEL_SPD`, `LEVEL_HP`, `LEVEL_RANGE` | 0,25 · 0,06 · 0,15 · 3 | ganho por nível até o 4; o ramo (nível 5) herda o dano acumulado (`BRANCH_CARRY`) |
-| `LEVEL_COST` | 0,7 do preço base nos níveis 2–4 | evoluir rende menos por ouro que torre nova, para o labirinto valer a pena |
+| `BRANCH_CARRY`, `BRANCH_HP` | 1,75 · 1,45 | o dano dos ramos é a tabela × 1,75; a vida nunca cai abaixo de 1,45 × a da torre base |
+| `TIER3_GROWTH` | +37,5% / +75% de vida, +32,5% / +65% de dano | o que os níveis 4 e 5 somam à forma avançada, além das habilidades |
+| `LEVEL_COST` | 2,7 · 6,4 · 17 · 21,4 × o preço base | custo dos níveis 2 a 5 (mais o tier2/tier3 do ramo nos níveis 2 e 3); evoluir rende menos por ouro que torre nova, para o labirinto valer a pena |
 | `MAGIC_ARMOR`, `ARMOR_FLOOR` | 0,5 · 0,25 | dano mágico enxerga metade da armadura; nenhum acerto passa abaixo de 25% do bruto |
 | alcance corpo a corpo | 62–68 | maior que a distância da casa vizinha até o meio do corredor, senão a Milícia não acerta quem passa ao lado |
 | `spawns.max` dos chefes | 4 e 3 | teto de invocações por chefe |
@@ -145,13 +151,17 @@ O simulador (`tests/simulador.mjs`) roda o jogo em Node, sem tela, com sorteio
 fixo, e joga estratégias prontas: `nada`, `razoavel` (serpentina com torres
 variadas e evolução), `so-arqueiras` e `sem-labirinto` (corredor). `node
 tests/simulador.mjs` resume todas em várias sementes; `node tests/simulador.mjs
-razoavel 1 2` mostra onda a onda. `BASTION_HTML` aponta para uma cópia
+razoavel 1 2` mostra onda a onda. `resistencia()` joga a campanha e segue no
+modo sem fim até cair, para comparar estratégias que vencem a campanha com todas
+as vidas. `BASTION_HTML` aponta para uma cópia
 modificada do jogo, para testar um ajuste antes de aplicá-lo.
 
 `node tests/equilibrio.test.mjs` transforma isso em meta: não construir nada
 perde até a onda 3, a estratégia razoável vence a campanha em todas as sementes
 e perde no máximo 5 vidas na onda 5, o labirinto rende bem mais vidas que o
-corredor, e misturar torres não rende menos que usar só arqueiras. O mesmo teste
+corredor, e misturar torres rende mais que usar só arqueiras: as duas vencem a
+campanha com as 20 vidas, então a comparação é até onde cada uma aguenta no modo
+sem fim (a mistura passa da onda 90; só arqueiras cai perto da 80). O mesmo teste
 cobre as regras de fila, rota, ruína, derrota e invocação, a campanha fixa (a
 mesma em qualquer semente), a prévia fiel (nasce o que foi anunciado), a vitória
 com o modo sem fim e a ficha de todo inimigo.
@@ -167,13 +177,19 @@ Achados do simulador:
 - Num tabuleiro de 7 colunas, com o alcance atual das torres, o corredor chega
   perto do labirinto. O labirinto compensa com folga, mas essa margem depende do
   alcance e do tamanho do tabuleiro.
-- Na campanha fixa, só arqueiras empata com a mistura de torres. A culpa é do
-  ramo Franco-atiradora: no nível 5 ela já dá 16 de dano, com alcance 185 e 30%
-  de perfuração de armadura, e cobre as ondas blindadas que deveriam pedir dano
-  mágico. Por ouro, a Arqueira base também é a torre mais eficiente (6 × 1,15 / 14
-  ≈ 0,49 de dano por segundo por ouro, contra 0,27 do Mago). O sorteio antigo
-  escondia isso. Os ajustes testados no preço e no alcance dela davam resultados
-  instáveis; a correção cabe na revisão dos níveis.
+- Só arqueiras ia tão longe quanto a mistura de torres. A suspeita era a
+  Franco-atiradora (perfura armadura e tem o maior alcance), mas o simulador
+  apontou a Patrulheira: com 2, 3 e 4 flechas por disparo nos níveis 3 a 5,
+  cada evolução dela rendia mais dano por ouro que erguer uma torre nova. A
+  Vendaval (nível 3) caiu de 11 para 9 de dano por flecha; tirar perfuração da
+  Franco-atiradora quase não mudou nada.
+- Ao trocar os 20 níveis por 5 com a soma antiga dos preços, o corredor passou
+  a vencer a campanha: sem os passos fracos de "Aprimorar", todo ouro de
+  evolução rende. Por isso os níveis ficaram mais caros (1,3× a soma antiga no
+  nível 2 e 1,6× nos níveis 3 a 5).
+- O robô ergue torres na hora e não erra, e o labirinto dele passa da onda 90 no
+  modo sem fim, tanto com 5 quanto com os antigos 20 níveis. Para uma pessoa a
+  campanha é bem mais dura.
 
 ## Como o jogo é desenhado
 

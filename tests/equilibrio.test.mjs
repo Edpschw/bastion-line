@@ -15,7 +15,7 @@
 // Uso: node tests/equilibrio.test.mjs
 // Para ver onda a onda: node tests/simulador.mjs razoavel 1
 import assert from 'node:assert/strict';
-import { carregarJogo, jogar } from './simulador.mjs';
+import { carregarJogo, jogar, resistencia } from './simulador.mjs';
 
 const casa = (api, p) => [Math.floor(p.y / api.CELL), Math.floor(p.x / api.CELL)];
 /** Anda até o Mestre de Obras esvaziar a fila (ou o tempo acabar). */
@@ -157,7 +157,7 @@ function esperarObras(api, limite = 30) {
   assert.ok(api.orderBuild(5, api.PORTAL_COL, 'archer'));
   esperarObras(api);
   const u = api.st().units[0];
-  while (u.level < 6) api.evolveUnit(u, 'patrulheira');
+  while (u.level < 3) api.evolveUnit(u, 'patrulheira');
   const rotaAntes = api.routePoints().length;
   api.startWave(api.agora());
   api.passo();
@@ -176,9 +176,9 @@ function esperarObras(api, limite = 30) {
   for (const e of st.enemies) e.hp = 0;
   while (api.st().phase === 'wave') { for (const e of api.st().enemies) e.hp = 0; api.passo(); }
   assert.ok(api.st().units.includes(u) && !u.ruin, 'voltou no fim da onda');
-  assert.equal(u.level, 6);
+  assert.equal(u.level, 3);
   assert.equal(u.hp, u.maxHp);
-  console.log('Ruína: segura a casa e volta no nível 6 OK');
+  console.log('Ruína: segura a casa e volta no nível 3 OK');
 }
 
 {
@@ -286,12 +286,21 @@ for (const r of res.razoavel) {
 }
 // O labirinto tem de valer a pena: mesma verba, menos vidas perdidas.
 assert.ok(vidas('razoavel') > vidas('sem-labirinto') + 20, 'labirinto ' + vidas('razoavel') + ' vidas × corredor reto ' + vidas('sem-labirinto'));
-// Misturar torres não pode render menos que uma torre só. Na campanha fixa só
-// arqueiras empata com a mistura: a Franco-atiradora (nível 5) fura armadura e
-// tem o maior alcance, e cobre o que as outras torres deveriam cobrir. Corrigir
-// isso é trabalho do enxugamento dos níveis; até lá o teste exige o empate.
+// Misturar torres não pode render menos que uma torre só.
 assert.ok(vidas('razoavel') >= vidas('so-arqueiras'), 'torres variadas ' + vidas('razoavel') + ' vidas × só arqueiras ' + vidas('so-arqueiras'));
 console.log('Curva de dificuldade OK');
+
+// As duas vencem a campanha com todas as vidas, e as vidas param de separar.
+// A sobra de força aparece no modo sem fim: até onde cada uma aguenta. Antes,
+// só arqueiras ia tão longe quanto a mistura, porque os níveis da Patrulheira
+// (até 4 flechas por disparo) rendiam mais por ouro que uma torre nova.
+{
+  const TETO = 90;
+  const media = nome => [1, 2, 3].map(s => resistencia(nome, s, TETO)).reduce((a, b) => a + b) / 3;
+  const mista = media('razoavel'), arqueiras = media('so-arqueiras');
+  console.log('Resistência no modo sem fim: mistura ' + mista.toFixed(1) + ' · só arqueiras ' + arqueiras.toFixed(1));
+  assert.ok(mista >= arqueiras + 5, 'a mistura aguenta mais que só arqueiras (' + mista.toFixed(1) + ' × ' + arqueiras.toFixed(1) + ')');
+}
 
 {
   // Depois da vitória, o modo sem fim segue da onda 21, com relíquia do chefe da 20.

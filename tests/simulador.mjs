@@ -131,18 +131,18 @@ export const ESTRATEGIAS = {
  * Devolve, por onda: vidas perdidas e torres destruídas, cada uma por tipo de
  * inimigo, torres em campo, nível médio e vida total dos inimigos.
  */
-export function jogar(nome, semente, ondas = 20) {
+export function jogar(nome, semente, ondas = 20, { semFim = false } = {}) {
   const api = carregarJogo(semente);
   const e = ESTRATEGIAS[nome];
   let obra = 0, evol = 0;
 
   function evoluir() {
     const st = api.st();
-    const fila = st.units.filter(u => u.level < 20).sort((a, b) => a.level - b.level || a.id - b.id);
+    const fila = st.units.filter(u => u.level < api.MAX_TOWER_LEVEL).sort((a, b) => a.level - b.level || a.id - b.id);
     const u = fila[0];
     if (!u) return false;
     const prox = u.level + 1;
-    const ramo = prox === 5 ? RAMO_PREFERIDO[u.type][u.id % 2] : u.branch;
+    const ramo = prox === 2 ? RAMO_PREFERIDO[u.type][u.id % 2] : u.branch;
     const custo = api.evolutionCost(u, prox, ramo);
     if (st.gold < custo) return false;
     const ouroAntes = st.gold;
@@ -182,9 +182,14 @@ export function jogar(nome, semente, ondas = 20) {
   novaOnda(1);
   const vistos = new Set();
   let t = 0;
-  // Para na derrota, na vitória da campanha ou ao passar de `ondas`.
-  const jogando = () => { const f = api.st().phase; return f !== 'over' && f !== 'victory'; };
-  while (jogando() && api.st().wave <= ondas && t < 3600) {
+  // Para na derrota, na vitória da campanha ou ao passar de `ondas`. Com
+  // semFim, a vitória segue para o modo sem fim (para medir a sobra de força).
+  const jogando = () => {
+    const f = api.st().phase;
+    if (f === 'victory' && semFim) { api.continueEndless(); return true; }
+    return f !== 'over' && f !== 'victory';
+  };
+  while (jogando() && api.st().wave <= ondas && t < 240 * ondas) {
     agir();
     const antes = api.st();
     const vivos = antes.enemies.slice();
@@ -219,9 +224,16 @@ export function jogar(nome, semente, ondas = 20) {
     }
   }
   const st = api.st();
-  return { nome, semente, venceu: st.phase === 'victory' || (st.phase !== 'over' && st.wave > ondas),
+  return { nome, semente, venceu: st.phase === 'victory' || (semFim && st.wave > CAMPAIGN_ONDAS) || (st.phase !== 'over' && st.wave > ondas),
     fase: st.phase, onda: st.wave, vidas: st.lives, ondas: registro };
 }
+
+/** Até que onda a estratégia aguenta: a campanha e depois o modo sem fim. */
+export function resistencia(nome, semente, teto = 45) {
+  const r = jogar(nome, semente, teto, { semFim: true });
+  return r.fase === 'over' ? r.onda : teto + 1;
+}
+const CAMPAIGN_ONDAS = 20;
 
 // ---------------------------------------------------------------------------
 // Linha de comando
